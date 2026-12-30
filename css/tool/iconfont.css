@@ -7,7 +7,7 @@ svg.icon {
     overflow: hidden;
 }
 
-.post-content .note > p {
+.post-content .note > p:has(> svg.icon) {
     display: flex;
     align-items: center;
 }
