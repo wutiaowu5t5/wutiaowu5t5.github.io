@@ -357,6 +357,18 @@
     return { ok: true, reason: '' };
   }
 
+  // ---------- art normalisation (for `hexo cb import` and art_file) ----------
+  // Line endings → \n, trailing whitespace per line removed (it never affects
+  // alignment), leading/trailing blank lines dropped. Leading spaces are KEPT:
+  // they are the whole point of an ASCII drawing.
+  function normalizeArt(text) {
+    var s = String(text === undefined || text === null ? '' : text).replace(/\r\n?/g, '\n');
+    var rows = s.split('\n').map(function (line) { return line.replace(/[ \t]+$/, ''); });
+    while (rows.length && !rows[0].trim()) rows.shift();
+    while (rows.length && !rows[rows.length - 1].trim()) rows.pop();
+    return rows.join('\n');
+  }
+
   // ---------- art stats (for `hexo cb check`) ----------
   function artStats(art) {
     var text = String(art === undefined || art === null ? '' : art).replace(/\r\n?/g, '\n').replace(/^\n+/, '').replace(/\s+$/, '');
@@ -392,6 +404,7 @@
     pagesAllowed: pagesAllowed,
     isLocalHost: isLocalHost,
     shouldRun: shouldRun,
-    artStats: artStats
+    artStats: artStats,
+    normalizeArt: normalizeArt
   };
 });
