@@ -247,6 +247,9 @@
     scrollbar-width: thin;
     scrollbar-color: var(--ccal-line) transparent;
     padding-bottom: 2px;
+    /* Reserve the horizontal scrollbar's height so a 53-week and a 54-week
+       year (or the skeleton) never change the card height when switching. */
+    min-height: calc(7 * var(--ccal-cell) + 6 * var(--ccal-gap) + 30px);
 }
 
 .ccal-scroll::-webkit-scrollbar {
@@ -590,6 +593,11 @@ button.ccal-month:focus-visible {
     animation: ccal-shimmer 1.3s linear infinite;
 }
 
+/* placeholder lines only exist to keep the skeleton's height identical */
+.ccal-stat.is-skeleton > * {
+    visibility: hidden;
+}
+
 .ccal-stat-label {
     color: var(--ccal-dim);
     font-size: 11px;
@@ -617,22 +625,31 @@ button.ccal-month:focus-visible {
     color: var(--ccal-dim);
     font-size: 10px;
     line-height: 1.3;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* ---------------- compare / meta / toast ---------------- */
 .ccal-compare {
     margin-top: 6px;
+    min-height: 17px;
     color: var(--ccal-dim);
     font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ccal-meta {
     margin-top: 6px;
-    min-height: 14px;
+    min-height: 15px;
     color: var(--ccal-dim);
     font-size: 10px;
     text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ccal-toast {

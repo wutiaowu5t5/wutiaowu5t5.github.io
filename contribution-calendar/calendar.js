@@ -44,13 +44,16 @@
       stats: {
         total: '过去一年', totalYear: '{year} 年', last30: '近 30 天', last7: '近 7 天',
         current_streak: '当前连续', current_streak_year: '年末连续',
+        last30_year: '年末 30 天', last7_year: '年末 7 天',
         longest_streak: '最长连续', best_day: '最活跃一天', last_commit: '最近提交',
         top_weekday: '最活跃星期', weekday_ratio: '工作日 / 周末', avg_per_day: '日均'
       },
       hints: {
         perDay: '日均 {v} 次', keepGoing: '继续保持', idleToday: '今天还没动静',
         until: '截至 {d}', none: '暂无数据', topWeekday: '共 {n} 次',
-        ratio: '工作日 {a} 次 · 周末 {b} 次', avg: '每一天都算', span: '{from} → {to}'
+        ratio: '工作日 {a} 次 · 周末 {b} 次', avg: '每一天都算', span: '{from} → {to}',
+        months12: '近 12 个月', coveredDays: '共 {n} 天',
+        range: '统计区间 {from} → {to} · 共 {n} 天'
       },
       units: { days: '天', times: '次', perDay: '次/天' },
       tip: { commits: '{n} 次提交', click: '点击在 GitHub 查看', week: '本周 {from} – {to} · 共 {n} 次' },
@@ -69,7 +72,7 @@
         empty: '没有取到提交数据'
       },
       range: { summary: '{from} – {to} · {days} 天 · 共 {n} 次 · 日均 {avg} 次' },
-      compare: { title: '较上次访问：', up: '+{n} 次', down: '-{n} 次', same: '持平' },
+      compare: { title: '较上次访问：', up: '+{n} 次', down: '-{n} 次', same: '持平', first: '较上次访问：首次访问，下次来能看到变化' },
       badges: { streak: '连续 {n} 天+', best: '单日 {n} 次+', total: '全年 {n}+' },
       share: {
         text: '{year} 我在 GitHub 提交了 {total} 次提交，当前连续 {current} 天，最长连续 {longest} 天。',
@@ -89,13 +92,16 @@
       stats: {
         total: 'Past year', totalYear: '{year}', last30: 'Last 30 days', last7: 'Last 7 days',
         current_streak: 'Current streak', current_streak_year: 'Streak at year end',
+        last30_year: 'Final 30 days', last7_year: 'Final 7 days',
         longest_streak: 'Longest streak', best_day: 'Best day', last_commit: 'Last commit',
         top_weekday: 'Top weekday', weekday_ratio: 'Weekday / weekend', avg_per_day: 'Daily average'
       },
       hints: {
         perDay: '{v} / day', keepGoing: 'keep it up', idleToday: 'nothing yet today',
         until: 'until {d}', none: 'no data yet', topWeekday: '{n} contributions',
-        ratio: '{a} on weekdays · {b} on weekends', avg: 'across every day', span: '{from} → {to}'
+        ratio: '{a} on weekdays · {b} on weekends', avg: 'across every day', span: '{from} → {to}',
+        months12: 'Last 12 months', coveredDays: '{n} days',
+        range: '{from} → {to} · {n} days'
       },
       units: { days: 'days', times: 'commits', perDay: '/ day' },
       tip: { commits: '{n} contributions', click: 'Open on GitHub', week: 'Week of {from} – {to} · {n} total' },
@@ -114,7 +120,7 @@
         empty: 'No contribution data'
       },
       range: { summary: '{from} – {to} · {days} days · {n} commits · {avg} / day' },
-      compare: { title: 'Since your last visit: ', up: '+{n}', down: '-{n}', same: 'no change' },
+      compare: { title: 'Since your last visit: ', up: '+{n}', down: '-{n}', same: 'no change', first: 'Since your last visit: first visit — come back later to see the change' },
       badges: { streak: '{n}+ day streak', best: '{n}+ in a day', total: '{n}+ this year' },
       share: {
         text: 'I made {total} contributions on GitHub over the last year — current streak {current} days, longest streak {longest} days.',
@@ -375,25 +381,40 @@
     return weeks;
   }
 
-  function computeStats(days, pastYear, year) {
+  // year === null → rolling 12-month window; otherwise a calendar year.
+  // A named year can include future dates (a full-year API payload), so every
+  // "last N days" figure is measured up to today, never past it.
+  function computeStats(days, year) {
     var n = days.length;
-    var total = 0, last30 = 0, last7 = 0;
-    var best = null, lastCommit = null;
+    var today = fmtDate(new Date());
+    var currentYear = new Date().getFullYear();
+    var isPastYear = year !== null && year < currentYear;
+    var includesToday = year === null || year === currentYear;
+
+    var end = n - 1;
+    if (includesToday) {
+      while (end >= 0 && days[end].date > today) end--;
+    }
+    var covered = Math.max(0, end + 1);
+
+    var total = 0, best = null, lastCommit = null;
     var byDow = [0, 0, 0, 0, 0, 0, 0];
-    for (var i = 0; i < n; i++) {
+    for (var i = 0; i < covered; i++) {
       var d = days[i], c = d.count || 0;
       total += c;
       if (!best || c > best.count) best = { date: d.date, count: c };
       if (c > 0) lastCommit = { date: d.date, count: c };
       byDow[parseDate(d.date).getDay()] += c;
     }
-    last30 = sumRange(days, Math.max(0, n - 30), n);
-    last7 = sumRange(days, Math.max(0, n - 7), n);
+    var last30Start = Math.max(0, covered - 30);
+    var last7Start = Math.max(0, covered - 7);
+    var last30 = sumRange(days, last30Start, covered);
+    var last7 = sumRange(days, last7Start, covered);
 
     // longest streak
     var longest = { len: 0, from: '', to: '' };
     var start = -1;
-    for (var k = 0; k < n; k++) {
+    for (var k = 0; k < covered; k++) {
       if ((days[k].count || 0) > 0) {
         if (start < 0) start = k;
         var len = k - start + 1;
@@ -401,12 +422,12 @@
       } else start = -1;
     }
 
-    // current streak (from the last day; ignore a zero "today" unless this is a past year)
-    var end = n - 1;
-    if (!pastYear && end >= 0 && !(days[end].count > 0)) end--;
-    var curStart = end;
+    // current streak — from the last covered day; a zero "today" does not break it
+    var cur = end;
+    if (includesToday && cur >= 0 && !(days[cur].count > 0)) cur--;
+    var curStart = cur;
     while (curStart >= 0 && (days[curStart].count || 0) > 0) curStart--;
-    var current = end > curStart ? { len: end - curStart, from: days[curStart + 1].date, to: days[end].date } : { len: 0, from: '', to: '' };
+    var current = cur > curStart ? { len: cur - curStart, from: days[curStart + 1].date, to: days[cur].date } : { len: 0, from: '', to: '' };
 
     // top weekday
     var topDow = 0;
@@ -419,6 +440,7 @@
 
     var stats = {
       year: year,
+      isPastYear: isPastYear,
       total: total,
       last30: last30,
       last7: last7,
@@ -428,12 +450,15 @@
       lastCommit: lastCommit,
       topWeekday: { dow: topDow, count: byDow[topDow] },
       ratio: { weekday: weekdaySum, weekend: weekendSum },
-      avgPerDay: n ? total / n : 0,
+      avgPerDay: covered ? total / covered : 0,
       first: days[0] ? days[0].date : '',
-      last: days[n - 1] ? days[n - 1].date : '',
+      last: covered ? days[covered - 1].date : '',
+      last30From: days[last30Start] ? days[last30Start].date : '',
+      last7From: days[last7Start] ? days[last7Start].date : '',
+      covered: covered,
       days: n
     };
-    log('stats', { total: stats.total, current: stats.current.len, longest: stats.longest.len, days: n });
+    log('stats', { total: stats.total, current: stats.current.len, longest: stats.longest.len, covered: covered });
     return stats;
   }
 
@@ -517,9 +542,14 @@
   }
 
   // ============================== shared stat meta ==============================
-  function buildStatItems(st, days, pastYear) {
-    var lastDate = days[days.length - 1].date;
-    var firstDate = days[0].date;
+  // NOTE: every mode renders the SAME number of tiles — dropping tiles in the
+  // year view (or letting a hint wrap on one mode only) changes the card height
+  // when switching years, which is exactly what we must avoid.
+  function buildStatItems(st) {
+    var firstDate = st.first;
+    var lastDate = st.last;
+    var yearMode = st.year !== null;
+    var pastYear = st.isPastYear;
     var items = [];
     var intFmt = function (v) { return num(Math.round(v)); };
     var daysFmt = intFmt;
@@ -531,20 +561,23 @@
       if (key === 'total') {
         item = {
           key: key,
-          label: st.year !== null ? t('stats.totalYear', { year: st.year }) : t('stats.total'),
+          label: yearMode ? t('stats.totalYear', { year: st.year }) : t('stats.total'),
           n: st.total,
           fmt: intFmt,
-          hint: fmtSpan(firstDate, lastDate),
+          hint: yearMode ? t('hints.coveredDays', { n: num(st.covered) }) : t('hints.months12'),
+          title: fmtSpan(firstDate, lastDate),
           focus: { type: 'range', from: firstDate, to: lastDate }
         };
       } else if (key === 'last30' || key === 'last7') {
-        if (st.year !== null) return; // "last N days" only makes sense for the 12-month window
         var span = key === 'last30' ? 30 : 7;
-        var from = days[Math.max(0, days.length - span)].date;
+        var from = (key === 'last30' ? st.last30From : st.last7From) || firstDate;
         var value = key === 'last30' ? st.last30 : st.last7;
+        var base = key === 'last30' ? t('stats.last30') : t('stats.last7');
         item = {
           key: key,
-          label: key === 'last30' ? t('stats.last30') : t('stats.last7'),
+          // "近 N 天" only fits the rolling window; a finished calendar year
+          // reads "年末 N 天" (same tile count, still meaningful)
+          label: pastYear ? t(key === 'last30' ? 'stats.last30_year' : 'stats.last7_year') : base,
           n: value,
           fmt: intFmt,
           hint: t('hints.perDay', { v: (value / span).toFixed(1) }),
@@ -1043,9 +1076,7 @@
     // ---------- render: stats ----------
     function renderStats() {
       if (!CFG.stats.enable) return;
-      var days = S.days;
-      var pastYear = S.year !== null && S.year < new Date().getFullYear();
-      var items = buildStatItems(S.stats, days, pastYear);
+      var items = buildStatItems(S.stats);
       S.statItems = items;
       var frag = document.createDocumentFragment();
       items.forEach(function (item) {
@@ -1058,11 +1089,13 @@
           box.tabIndex = 0;
         }
         box.appendChild(el('span', 'ccal-stat-label', item.label));
+        if (item.title) box.title = item.focus ? item.title + ' · ' + t('statTitle') : item.title;
         var valueNode = el('span', 'ccal-stat-value');
         var numNode = document.createTextNode('');
         valueNode.appendChild(numNode);
-        if (item.unit) valueNode.appendChild(el('em', 'ccal-stat-unit', item.unit));
-        if (item.n !== null && item.n !== undefined) {
+        var hasNumber = item.n !== null && item.n !== undefined;
+        if (item.unit && hasNumber) valueNode.appendChild(el('em', 'ccal-stat-unit', item.unit));
+        if (hasNumber) {
           if (item.n > 0) {
             numNode.nodeValue = item.fmt(0);
             animateNumber(numNode, item.n, item.fmt, CFG.animation ? 520 : 0);
@@ -1124,37 +1157,51 @@
       meta.textContent = t('meta.updated', { t: relTime(S.ts) }) + ' · ' + t('meta.source', { p: S.provider || '—' }) + ' · ' + sourceLabel;
     }
 
-    // ---------- compare last visit ----------
+    // ---------- compare last visit / range line ----------
+    // This line is ALWAYS rendered (fixed height, single row) so the card keeps
+    // the same height across years:
+    //   rolling window → "较上次访问 +N 次 · 近 30 天 +M 次"
+    //   named year     → "统计区间 2025.01.01 → 2025.12.31 · 共 365 天"
+    // The visit memory is only read/written for the rolling window — writing it
+    // for a named year would treat that year's total as "your last visit".
     function compareVisit() {
-      if (!CFG.compare_last_visit) return;
-      var prev = readVisit(user);
+      if (!CFG.compare_last_visit) {
+        compareBox.hidden = true;
+        return;
+      }
+      compareBox.hidden = false;
       var st = S.stats;
+
+      if (S.year !== null) {
+        compareBox.textContent = t('hints.range', { from: fmtDot(st.first), to: fmtDot(st.last), n: num(st.covered) });
+        return;
+      }
+
+      var prev = readVisit(user);
+      var text = '';
       if (prev && prev.total !== undefined) {
         var dTotal = st.total - prev.total;
         var dLast30 = st.last30 - (prev.last30 || 0);
         var parts = [];
-        if (dTotal !== 0) parts.push(t('compare.title') + (dTotal > 0 ? t('compare.up', { n: dTotal }) : t('compare.down', { n: Math.abs(dTotal) })));
+        if (dTotal === 0) parts.push(t('compare.title') + t('compare.same'));
+        else parts.push(t('compare.title') + (dTotal > 0 ? t('compare.up', { n: dTotal }) : t('compare.down', { n: Math.abs(dTotal) })));
         if (dLast30 !== 0 && S.year === null) parts.push(t('stats.last30') + ' ' + (dLast30 > 0 ? t('compare.up', { n: dLast30 }) : t('compare.down', { n: Math.abs(dLast30) })));
-        if (parts.length) {
-          compareBox.textContent = parts.join(' · ');
-          compareBox.hidden = false;
-        } else {
-          compareBox.hidden = true;
-        }
+        text = parts.join(' · ');
       } else {
-        compareBox.hidden = true;
+        text = t('compare.first');
       }
+      compareBox.textContent = text;
       writeVisit(user, { ts: Date.now(), total: st.total, last30: st.last30, current: st.current.len });
     }
 
     // ---------- apply data ----------
-    function apply(days, provider, ts, source) {
+    function apply(days, provider, ts, source, yearForData) {
       S.days = days;
       S.provider = provider;
       S.ts = ts;
       S.source = source;
       S.weeks = buildWeeks(days, weekStart);
-      S.stats = computeStats(days, S.year !== null && S.year < new Date().getFullYear(), S.year);
+      S.stats = computeStats(days, yearForData === undefined ? S.year : yearForData);
       renderGrid();
       renderStats();
       renderBadges();
@@ -1191,10 +1238,20 @@
       }
       if (CFG.stats.enable) {
         var sfrag = document.createDocumentFragment();
-        for (var s = 0; s < 6; s++) sfrag.appendChild(el('div', 'ccal-stat is-skeleton'));
+        var tileCount = Math.max(1, (CFG.stats.items || []).length);
+        for (var s = 0; s < tileCount; s++) {
+          // same three lines as a real tile → the skeleton has exactly the height
+          // of the final card, so nothing jumps when the data lands
+          var sk = el('div', 'ccal-stat is-skeleton');
+          sk.appendChild(el('span', 'ccal-stat-label', '\u00a0'));
+          sk.appendChild(el('span', 'ccal-stat-value', '\u00a0'));
+          sk.appendChild(el('span', 'ccal-stat-hint', '\u00a0'));
+          sfrag.appendChild(sk);
+        }
         statsBox.replaceChildren(sfrag);
       }
       badgesBox.innerHTML = '';
+      compareBox.textContent = '';
       meta.textContent = '';
     }
 
@@ -1255,16 +1312,20 @@
     }
 
     // ---------- data load ----------
+    // Every call gets a sequence number. A year picked while a request is still
+    // in flight must NOT be dropped (that used to leave the previous year's data
+    // under the new label), and a late response for an old year must be ignored.
+    var reqSeq = 0;
+
     function load(force) {
-      if (S.loading) return Promise.resolve();
-      S.loading = true;
+      var myId = ++reqSeq;
       refreshBtn.classList.add('is-spinning');
       var year = S.year;
       var cache = force ? null : readCache(user, year);
       var snap = force ? null : snapshotFor(user, year);
 
       function done() {
-        S.loading = false;
+        if (myId !== reqSeq) return;
         refreshBtn.classList.remove('is-spinning');
       }
 
@@ -1292,12 +1353,17 @@
       }
 
       return fetchWithRetry(user, year).then(function (res) {
+        if (myId !== reqSeq) {
+          log('ignore stale response for year ' + year);
+          return;
+        }
         writeCache(user, year, res.days, res.provider);
-        apply(res.days, res.provider, Date.now(), 'network');
+        apply(res.days, res.provider, Date.now(), 'network', year);
         setNotice('');
         if (navigator.onLine === false) setNotice(t('notice.offline'), 'info');
         log('loaded ' + res.days.length + ' days · ' + res.provider);
       })['catch'](function (err) {
+        if (myId !== reqSeq) return;
         warn('load failed · ' + user + ' · ' + (err && err.message ? err.message : err));
         if (!S.days) {
           if (CFG.skeleton) renderSkeleton();
