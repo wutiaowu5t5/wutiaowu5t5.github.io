@@ -1,163 +1,441 @@
 /* ==========================================================
-   GitHub 贡献日历卡片（hexo-githubcalendar + source/js/githubcalendar.js）
-   - 脚本会在 body 末尾注入 <style>，这里统一用 #recent-posts #github_container
-     前缀提权覆盖（#id 前缀 -> 优先级高于注入的 #github_container 规则）
-   - 颜色走主题 CSS 变量，亮/暗模式自动适配
+   GitHub 贡献日历 v2（source/js/githubcalendar.js）
+   - 纯 CSS Grid：排版 / DPR / 缩放全部交给浏览器，JS 不参与重绘
+   - 颜色全走 CSS 变量：明暗模式只切 [data-theme] 上的变量
+   - 骨架屏、按列渐入、tooltip、响应式、reduced-motion
    ========================================================== */
 
-#recent-posts #github_container {
-    --ghcal-dim: var(--font-color);
-    --ghcal-line: rgba(127, 127, 127, .22);
-    --ghcal-link: #4078c0;
+#recent-posts .ghc-card {
+    /* 格子尺寸 / 间隙：随屏幕变化（见下方 media query） */
+    --ghc-cell: 11px;
+    --ghc-gap: 3px;
+
+    /* 5 档色板（0 表示没提交）—— 亮色 */
+    --ghc-l0: #ebedf0;
+    --ghc-l1: #bcd9ff;
+    --ghc-l2: #8bbdff;
+    --ghc-l3: #4f93f5;
+    --ghc-l4: #1f6feb;
+
+    --ghc-text: var(--font-color, #4c4948);
+    /* 次要文字：先给不支持 color-mix 的浏览器一个实色兜底 */
+    --ghc-dim: var(--font-color, #4c4948);
+    --ghc-dim: color-mix(in srgb, var(--font-color, #4c4948) 82%, transparent);
+    --ghc-line: rgba(127, 127, 127, .22);
+    --ghc-link: #4078c0;
+
+    position: relative;
     display: block;
+    box-sizing: border-box;
     width: 100%;
-    min-height: 0;
     margin: 0;
-    padding: 2px 2px 6px;
-    text-align: left;
+    padding: 14px 16px 12px;
+    border-radius: 8px;
+    /* 和首页其它 .recent-post-item 一样的卡片外观（主题的 .cardHover） */
+    background: var(--card-bg);
+    box-shadow: var(--card-box-shadow);
+    transition: box-shadow .3s;
+    color: var(--ghc-text);
+    font-size: 12px;
+    line-height: 1.5;
 }
 
-[data-theme="dark"] #recent-posts #github_container {
-    --ghcal-link: #58a6ff;
+#recent-posts .ghc-card:hover {
+    box-shadow: var(--card-hover-box-shadow);
 }
 
-/* 图表区：窄的时候卡片内部横向滚动，保证 53 周格子不被压扁 */
-#recent-posts #github_container .graph-before-activity-overview {
-    padding: 0;
+/* ---------------- 暗色主题：只换变量 ---------------- */
+[data-theme="dark"] #recent-posts .ghc-card {
+    --ghc-l0: #2a2a2a;
+    --ghc-l1: #123a5e;
+    --ghc-l2: #1c5c9c;
+    --ghc-l3: #3a86d9;
+    --ghc-l4: #79c0ff;
+    --ghc-link: #58a6ff;
+    --ghc-line: rgba(255, 255, 255, .16);
 }
 
-#recent-posts #github_container .js-gitcalendar-graph {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding: 4px 0 2px;
-    text-align: center;
-}
-
-#recent-posts #github_container #gitcalendarcanvasbox {
-    width: 100%;
-    min-width: 520px; /* 53 周可读的最小宽度；比它窄就横向滚动 */
-}
-
-#recent-posts #github_container #gitcanvas {
-    display: block;
-    width: 100%;
-    max-width: none;
-}
-
-/* 底部：数据来源 + 图例 */
-#recent-posts #github_container .contrib-footer {
+/* ---------------- 头部 ---------------- */
+#recent-posts .ghc-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 2px 16px;
-    width: auto;
-    height: auto;
-    margin: 0;
-    padding: 2px 2px 6px;
-    box-sizing: border-box;
-    color: var(--ghcal-dim);
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+#recent-posts .ghc-title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+#recent-posts .ghc-title-text {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#recent-posts .ghc-user {
+    color: var(--ghc-dim);
     font-size: 12px;
-    line-height: 1.6;
-}
-
-#recent-posts #github_container .contrib-footer .float-left,
-#recent-posts #github_container .contrib-footer .contrib-legend {
-    float: none;
-    opacity: .78;
-}
-
-#recent-posts #github_container .contrib-footer a {
-    color: var(--ghcal-link);
     text-decoration: none;
 }
 
-#recent-posts #github_container .contrib-legend {
+#recent-posts .ghc-user:hover {
+    color: var(--ghc-link);
+    text-decoration: underline;
+}
+
+#recent-posts .ghc-refresh {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
     padding: 0;
+    border: 1px solid var(--ghc-line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ghc-text);
+    opacity: .55;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background-color .2s, opacity .2s;
+}
+
+#recent-posts .ghc-refresh:hover {
+    opacity: 1;
+    color: var(--ghc-link);
+    border-color: currentColor;
+}
+
+#recent-posts .ghc-refresh.is-spinning svg {
+    animation: ghc-spin .7s linear infinite;
+}
+
+/* ---------------- 滚动容器 ---------------- */
+#recent-posts .ghc-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ghc-line) transparent;
+    padding-bottom: 2px;
+}
+
+#recent-posts .ghc-scroll::-webkit-scrollbar {
+    height: 6px;
+    background: transparent;
+}
+
+#recent-posts .ghc-scroll::-webkit-scrollbar-thumb {
+    background: var(--ghc-line);
+    border-radius: 3px;
+}
+
+/* 内容溢出（窄屏）时右侧加一层淡出，暗示还能横向滑动 */
+#recent-posts .ghc-scroll.is-scrollable {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+}
+
+/* 53 周的最小宽度：比这更窄就让 .ghc-scroll 横向滚动，别把格子压扁 */
+#recent-posts .ghc-inner {
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    margin: 0 auto; /* 宽屏居中对齐；窄屏溢出时 auto 自动归零，交给 .ghc-scroll 滚动 */
+    padding: 2px 0 0;
+}
+
+/* ---------------- 月份行 ---------------- */
+#recent-posts .ghc-months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--ghc-cell);
+    column-gap: var(--ghc-gap);
+    height: 16px;
+    margin-left: calc(2em + 4px); /* 让开左侧星期列（2em 宽 + 4px gap） */
+    color: var(--ghc-dim);
+    font-size: 10px;
+    line-height: 1;
+}
+
+#recent-posts .ghc-month {
+    overflow: visible;
+    white-space: nowrap;
+    visibility: hidden;
+}
+
+/* ---------------- 星期列 + 格子网格 ---------------- */
+#recent-posts .ghc-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+#recent-posts .ghc-days {
+    display: grid;
+    grid-template-rows: repeat(7, var(--ghc-cell));
+    row-gap: var(--ghc-gap);
+    width: 2em;
+    color: var(--ghc-dim);
+    font-size: 10px;
+    line-height: var(--ghc-cell);
     text-align: right;
+    flex: none;
 }
 
-#recent-posts #github_container .contrib-legend .legend {
-    display: inline-flex;
-    position: static;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+#recent-posts .ghc-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, var(--ghc-cell));
+    grid-auto-columns: var(--ghc-cell);
+    column-gap: var(--ghc-gap);
+    row-gap: var(--ghc-gap);
+    outline: none;
+    border-radius: 4px;
 }
 
-#recent-posts #github_container .contrib-legend .legend li {
-    width: 10px;
-    height: 10px;
-    margin: 0 1px;
+#recent-posts .ghc-grid:focus-visible {
+    box-shadow: 0 0 0 2px var(--ghc-l3);
+}
+
+#recent-posts .ghc-cell {
+    display: block;
+    width: var(--ghc-cell);
+    height: var(--ghc-cell);
     border-radius: 2px;
+    background: var(--ghc-l0);
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
 }
 
-/* 三个统计列 */
-#recent-posts #github_container .contrib-column {
-    flex: 1 1 0;
-    min-width: 0;
-    display: block;
-    padding: 10px 6px;
-    border: 0;
-    border-top: 1px solid var(--ghcal-line);
-    border-left: 1px solid var(--ghcal-line);
-    color: var(--ghcal-dim);
-    font-size: 12px;
-    line-height: 1.5;
+#recent-posts .ghc-cell.is-empty {
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+}
+
+#recent-posts .ghc-cell[data-lvl="1"] { background: var(--ghc-l1); }
+#recent-posts .ghc-cell[data-lvl="2"] { background: var(--ghc-l2); }
+#recent-posts .ghc-cell[data-lvl="3"] { background: var(--ghc-l3); }
+#recent-posts .ghc-cell[data-lvl="4"] { background: var(--ghc-l4); }
+
+/* 今天：描边标记 */
+#recent-posts .ghc-cell.is-today {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ghc-text) 55%, transparent);
+}
+
+/* 悬停 / 键盘光标 */
+#recent-posts .ghc-cell[data-date]:hover,
+#recent-posts .ghc-cell.is-cursor {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 1px var(--ghc-text);
+    z-index: 1;
+}
+
+/* ---------------- 骨架屏 ---------------- */
+#recent-posts .ghc-cell.is-skeleton,
+#recent-posts .ghc-stat.is-skeleton {
+    background: linear-gradient(90deg, var(--ghc-line) 25%, var(--ghc-l0) 50%, var(--ghc-line) 75%);
+    background-size: 200% 100%;
+    animation: ghc-shimmer 1.3s linear infinite;
+}
+
+/* ---------------- 数据到达后按列渐入 ---------------- */
+#recent-posts .ghc-card[data-state="ready"] .ghc-cell[data-date] {
+    animation: ghc-pop .34s ease both;
+    animation-delay: var(--d, 0ms);
+}
+
+/* ---------------- 图例 ---------------- */
+#recent-posts .ghc-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--ghc-dim);
+    font-size: 11px;
+}
+
+#recent-posts .ghc-swatch {
+    width: var(--ghc-cell);
+    height: var(--ghc-cell);
+    border-radius: 2px;
+    background: var(--ghc-l0);
+}
+
+#recent-posts .ghc-swatch[data-lvl="1"] { background: var(--ghc-l1); }
+#recent-posts .ghc-swatch[data-lvl="2"] { background: var(--ghc-l2); }
+#recent-posts .ghc-swatch[data-lvl="3"] { background: var(--ghc-l3); }
+#recent-posts .ghc-swatch[data-lvl="4"] { background: var(--ghc-l4); }
+
+/* ---------------- 提示条（错误 / 缓存过期） ---------------- */
+#recent-posts .ghc-notice {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--ghc-line);
+    color: var(--ghc-dim);
+    font-size: 11px;
+}
+
+#recent-posts .ghc-notice[data-kind="error"] {
+    color: #d9534f;
+}
+
+/* ---------------- 统计卡 ---------------- */
+#recent-posts .ghc-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#recent-posts .ghc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+    padding: 8px 6px;
+    border-top: 1px solid var(--ghc-line);
+    border-left: 1px solid var(--ghc-line);
+    border-radius: 0 0 6px 0;
     text-align: center;
+    box-sizing: border-box;
 }
 
-#recent-posts #github_container .contrib-column-first {
-    border-left: 0;
+#recent-posts .ghc-stat.is-skeleton {
+    border: 0;
+    border-radius: 6px;
 }
 
-#recent-posts #github_container .contrib-column:last-child {
-    border-right: 1px solid var(--ghcal-line);
+#recent-posts .ghc-stat-label {
+    color: var(--ghc-dim);
+    font-size: 11px;
+    line-height: 1.4;
 }
 
-#recent-posts #github_container .contrib-column .text-muted {
-    display: block;
-    color: var(--ghcal-dim);
-    opacity: .78;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-#recent-posts #github_container .contrib-number {
-    display: block;
-    color: var(--text-highlight-color);
-    font-size: 22px;
+#recent-posts .ghc-stat-value {
+    color: var(--text-highlight-color, var(--ghc-text));
+    font-size: 19px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
 }
 
-/* 小屏：列更紧凑、允许日期换行，统计列保持显示 */
+#recent-posts .ghc-stat-hint {
+    color: var(--ghc-dim);
+    font-size: 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* ---------------- tooltip ---------------- */
+.ghc-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 220px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: rgba(20, 20, 20, .92);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+    transition: opacity .12s ease;
+}
+
+.ghc-tip[hidden] {
+    display: none;
+}
+
+.ghc-tip span {
+    color: rgba(255, 255, 255, .75);
+    font-size: 11px;
+}
+
+.ghc-tip em {
+    color: rgba(255, 255, 255, .45);
+    font-size: 10px;
+    font-style: normal;
+}
+
+/* ---------------- 响应式 ---------------- */
 @media screen and (max-width: 768px) {
-    #recent-posts #github_container {
-        padding: 2px 0 4px;
+    #recent-posts .ghc-card {
+        --ghc-cell: 10px;
+        --ghc-gap: 2px;
+        padding: 10px 10px 8px;
     }
 
-    #recent-posts #github_container .contrib-column {
-        padding: 8px 3px;
-        font-size: 11px;
+    #recent-posts .ghc-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
     }
 
-    #recent-posts #github_container .contrib-column .text-muted {
-        font-size: 10.5px;
-        line-height: 1.45;
-        overflow-wrap: anywhere;
+    #recent-posts .ghc-stat {
+        padding: 6px 2px;
+        min-height: 46px;
     }
 
-    #recent-posts #github_container .contrib-number {
-        font-size: 20px;
+    #recent-posts .ghc-stat-label {
+        font-size: 10px;
     }
 
-    #recent-posts #github_container .contrib-footer {
-        justify-content: center;
-        font-size: 11px;
+    #recent-posts .ghc-stat-value {
+        font-size: 15px;
+    }
+
+    #recent-posts .ghc-stat-hint {
+        font-size: 9px;
+    }
+}
+
+@media screen and (max-width: 420px) {
+    #recent-posts .ghc-card {
+        --ghc-cell: 9px;
+        --ghc-gap: 2px;
+        padding: 8px 8px 6px;
+    }
+}
+
+@media screen and (min-width: 1400px) {
+    #recent-posts .ghc-card {
+        --ghc-cell: 12px;
+    }
+}
+
+/* ---------------- 动画 ---------------- */
+@keyframes ghc-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ghc-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@keyframes ghc-pop {
+    from { opacity: 0; transform: scale(.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* 用户偏好减少动效时：关掉所有动画，只保留颜色 */
+@media (prefers-reduced-motion: reduce) {
+    #recent-posts .ghc-cell,
+    #recent-posts .ghc-stat.is-skeleton,
+    #recent-posts .ghc-cell.is-skeleton,
+    #recent-posts .ghc-card[data-state="ready"] .ghc-cell[data-date] {
+        animation: none !important;
+        transition: none !important;
     }
 }
