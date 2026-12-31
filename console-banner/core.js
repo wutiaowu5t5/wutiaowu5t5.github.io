@@ -137,7 +137,7 @@
     });
   }
 
-  // ---------- the header (title + art + days + copyright) ----------
+  // ---------- the header (title + days + copyright) ----------
   // Returns an array of { key, text, style } segments. Empty segments are
   // dropped so a missing part never leaves a dangling "%c" placeholder.
   function headerSegments(cfg, t, ctx) {
@@ -154,12 +154,6 @@
       if (!title) title = author ? t('title', { author: author }) : t('titleNoAuthor');
       title = applyVars(title, vars);
       if (title) segs.push({ key: 'title', text: title, style: colorStyle(cfg.colors && cfg.colors.title) });
-    }
-
-    if (show.art !== false && cfg.art) {
-      // always on its own lines: "\n<art>\n"
-      var art = '\n' + String(cfg.art).replace(/^\n+/, '').replace(/\s+$/, '') + '\n';
-      segs.push({ key: 'art', text: art, style: colorStyle(cfg.colors && cfg.colors.art) });
     }
 
     if (show.days !== false) {
@@ -260,8 +254,6 @@
       title = applyVars(title, vars);
       if (title) out.push(title);
     }
-    if (show.art !== false && cfg.art) out.push(String(cfg.art).replace(/^\n+/, '').replace(/\s+$/, ''));
-
     var tail = [];
     if (show.days !== false) {
       var days = vars.days;
@@ -357,32 +349,6 @@
     return { ok: true, reason: '' };
   }
 
-  // ---------- art normalisation (for `hexo cb import` and art_file) ----------
-  // Line endings → \n, trailing whitespace per line removed (it never affects
-  // alignment), leading/trailing blank lines dropped. Leading spaces are KEPT:
-  // they are the whole point of an ASCII drawing.
-  function normalizeArt(text) {
-    var s = String(text === undefined || text === null ? '' : text).replace(/\r\n?/g, '\n');
-    var rows = s.split('\n').map(function (line) { return line.replace(/[ \t]+$/, ''); });
-    while (rows.length && !rows[0].trim()) rows.shift();
-    while (rows.length && !rows[rows.length - 1].trim()) rows.pop();
-    return rows.join('\n');
-  }
-
-  // ---------- art stats (for `hexo cb check`) ----------
-  function artStats(art) {
-    var text = String(art === undefined || art === null ? '' : art).replace(/\r\n?/g, '\n').replace(/^\n+/, '').replace(/\s+$/, '');
-    if (!text) return { lines: 0, width: 0, tabs: 0, nonAscii: 0 };
-    var rows = text.split('\n');
-    var width = 0, tabs = 0, nonAscii = 0;
-    rows.forEach(function (row) {
-      if (row.length > width) width = row.length;
-      if (row.indexOf('\t') !== -1) tabs++;
-      for (var i = 0; i < row.length; i++) if (row.charCodeAt(i) > 0x7e) nonAscii++;
-    });
-    return { lines: rows.length, width: width, tabs: tabs, nonAscii: nonAscii };
-  }
-
   return {
     I18N: I18N,
     makeT: makeT,
@@ -403,8 +369,6 @@
     pathMatches: pathMatches,
     pagesAllowed: pagesAllowed,
     isLocalHost: isLocalHost,
-    shouldRun: shouldRun,
-    artStats: artStats,
-    normalizeArt: normalizeArt
+    shouldRun: shouldRun
   };
 });
