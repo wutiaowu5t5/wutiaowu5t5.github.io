@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://wutiaowu5t5.github.io/posts/e9e23f4f/</loc>
+    <loc>https://wutiaowu5t5.github.io/posts/922c3fd/</loc>
     
     <lastmod>2026-12-31</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://wutiaowu5t5.github.io/posts/922c3fd/</loc>
+    <loc>https://wutiaowu5t5.github.io/posts/e9e23f4f/</loc>
     
     <lastmod>2026-12-31</lastmod>
     
@@ -47,6 +47,15 @@
   </url>
   
   <url>
+    <loc>https://wutiaowu5t5.github.io/link/index.html</loc>
+    
+    <lastmod>2026-12-31</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://wutiaowu5t5.github.io/movies/index.html</loc>
     
     <lastmod>2026-12-31</lastmod>
@@ -74,7 +83,7 @@
   </url>
   
   <url>
-    <loc>https://wutiaowu5t5.github.io/link/index.html</loc>
+    <loc>https://wutiaowu5t5.github.io/archives/index.html</loc>
     
     <lastmod>2026-12-31</lastmod>
     
@@ -84,15 +93,6 @@
   
   <url>
     <loc>https://wutiaowu5t5.github.io/about/index.html</loc>
-    
-    <lastmod>2026-12-31</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://wutiaowu5t5.github.io/archives/index.html</loc>
     
     <lastmod>2026-12-31</lastmod>
     

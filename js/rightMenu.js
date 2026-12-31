@@ -1,395 +1,266 @@
 /*
- * @Description: 右键菜单js
+ * @Description: 右键菜单（自定义 contextmenu）
  * @Author: 5t5
  * @Time: 2024/1/26 17:24
+ *
+ * 2026-12-31 重构：
+ *  - 去掉 jQuery 依赖（原来每个菜单项都 $() 一次，现在纯 DOM）；
+ *  - 修 3 个必现的报错：rmf.yinyong 里 d 是未定义变量；rmf.open 调 pjax.loadUrl 但站内没开 pjax；
+ *    rmf.saveAs 用 url.split('/')[-1]（Ruby 写法）导致下载名是 undefined；
+ *  - 复制统一走 siteTool.copy（Clipboard API + 兜底），不再临时插 textarea 再 execCommand；
+ *  - 遮罩/关闭逻辑收敛成 openMenu / closeMenu，不再每次右键都挂新的 window.onscroll、$(window).resize；
+ *  - 所有 window 级的监听只挂一次，用 addEventListener，不占 window.oncontextmenu。
  */
-//22.12.8 update：add mask
-//22.12.9 update: add search in this page
-function setMask(){//设置遮罩层
-  if(document.getElementsByClassName("rmMask")[0] !== undefined){
-    return document.getElementsByClassName("rmMask")[0];
-  }
-  mask = document.createElement('div');
-  mask.className = "rmMask";
-  mask.style.width = window.innerWidth + 'px';
-  mask.style.height = window.innerHeight + 'px';
-  mask.style.background = '#fff';
-  mask.style.opacity = '.0';
-  mask.style.position = 'fixed';
-  mask.style.top = '0';
-  mask.style.left = '0';
-  mask.style.zIndex = 998;
-  document.body.appendChild(mask);
-  document.getElementById("rightMenu").style.zIndex=19198;
-  return mask;
-}
+(() => {
+  const { $, $$, copy, toast } = window.siteTool;
 
-function insertAtCursor(myField, myValue) {
-  
-  //IE 浏览器
-  if (document.selection) {
-    myField.focus();
-    sel = document.selection.createRange();
-    sel.text = myValue;
-    sel.select();
-  }
-  
-  //FireFox、Chrome等
-  else if (myField.selectionStart || myField.selectionStart == '0') {
-    var startPos = myField.selectionStart;
-    var endPos = myField.selectionEnd;
-    
-    // 保存滚动条
-    var restoreTop = myField.scrollTop;
-    myField.value = myField.value.substring(0, startPos) + myValue + myField.value.substring(endPos, myField.value.length);
-    
-    if (restoreTop > 0) {
-      myField.scrollTop = restoreTop;
-    }
-    
-    myField.focus();
-    myField.selectionStart = startPos + myValue.length;
-    myField.selectionEnd = startPos + myValue.length;
-  } else {
-    myField.value += myValue;
-    myField.focus();
-  }
-}
-let rmf = {};
-rmf.showRightMenu = function (isTrue, x = 0, y = 0) {
-  let $rightMenu = $('#rightMenu');
-  $rightMenu.css('top', x + 'px').css('left', y + 'px');
-  
-  if (isTrue) {
-    $rightMenu.show();
-  } else {
-    $rightMenu.hide();
-  }
-}
-rmf.switchDarkMode = function () {
-  const nowMode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
-  if (nowMode === 'light') {
-    activateDarkMode()
-    saveToLocal.set('theme', 'dark', 2)
-    GLOBAL_CONFIG.Snackbar !== undefined && btf.snackbarShow(GLOBAL_CONFIG.Snackbar.day_to_night)
-  } else {
-    activateLightMode()
-    saveToLocal.set('theme', 'light', 2)
-    GLOBAL_CONFIG.Snackbar !== undefined && btf.snackbarShow(GLOBAL_CONFIG.Snackbar.night_to_day)
-  }
-  // handle some cases
-  typeof utterancesTheme === 'function' && utterancesTheme()
-  typeof FB === 'object' && window.loadFBComment()
-  window.DISQUS && document.getElementById('disqus_thread').children.length && setTimeout(() => window.disqusReset(), 200)
-};
-rmf.yinyong=function(){
-  var e = document.getElementsByClassName("el-textarea__inner")[0],
-    t = document.createEvent("HTMLEvents");
-  t.initEvent("input", !0, !0), e.value = d.value = "> "+getSelection().toString()+"\n\n", e.dispatchEvent(t);
-  console.log(getSelection().toString());
-  document.getElementsByClassName("el-textarea__inner")[0].value="> "+getSelection().toString()+"\n\n";
-  Snackbar.show({
-    text: '为保证最佳评论阅读体验，建议不要删除空行',
-    pos: 'top-center',
-    showAction: false,
-  })
-}
-rmf.copyWordsLink = function () {
-  let url = window.location.href
-  let txa = document.createElement("textarea");
-  txa.value = url;
-  document.body.appendChild(txa)
-  txa.select();
-  document.execCommand("Copy");
-  document.body.removeChild(txa);
-  Snackbar.show({
-    text: '链接复制成功！快去分享吧！',
-    pos: 'top-right',
-    showAction: false
-  });
-}
-rmf.switchReadMode = function () {
-  const $body = document.body
-  $body.classList.add('read-mode')
-  const newEle = document.createElement('button')
-  newEle.type = 'button'
-  newEle.className = 'fas fa-sign-out-alt exit-readmode'
-  $body.appendChild(newEle)
-  
-  function clickFn() {
-    $body.classList.remove('read-mode')
-    newEle.remove()
-    newEle.removeEventListener('click', clickFn)
-  }
-  
-  newEle.addEventListener('click', clickFn)
-}
-rmf.fullScreen = function () {
-  const fullScreenText = document.getElementById('fullScreenText');
-  
-  if (!rmf.isFull) {
-    // 获取页面元素
-    const element = document.documentElement;
-    
-    // 判断浏览器是否支持全屏API
-    if (element.requestFullscreen) {
-      // 进入全屏
-      element.requestFullscreen();
-      
-      // 在进入全屏时，将控制台内容隐藏
-      console.clear(); // 清除控制台内容
-      console.log("Entering fullscreen. Console content is cleared.");
-    } else {
-      console.error("Fullscreen API is not supported in this browser.");
-    }
-    
-    rmf.isFull = true;
-    fullScreenText.textContent = "退出全屏"; // 设置 span 内容
-    
-  } else {
-    // 退出全屏
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-      
-      console.log("Exiting fullscreen.");
-    } else {
-      console.error("Fullscreen exit is not supported in this browser.");
-    }
-    
-    rmf.isFull = false;
-    fullScreenText.textContent = "进入全屏"; // 设置 span 内容
-  }
-}
+  const menu = document.getElementById('rightMenu');
+  if (!menu) return;
 
-
-//复制选中文字
-rmf.copySelect = function () {
-  document.execCommand('Copy', false, null);
-  //这里可以写点东西提示一下 已复制
-}
-
-//回到顶部
-rmf.scrollToTop = function () {
-  document.getElementsByClassName("menus_items")[1].setAttribute("style","");
-  //document.getElementById("name-container").setAttribute("style","display:none");
-  btf.scrollToDest(0, 500);
-}
-rmf.translate = function () {
-  document.getElementById("translateLink").click();
-}
-rmf.searchinThisPage=()=>{
-  const searchTarget = document.querySelector('#algolia-search .search-dialog')
-  searchTarget.style.display = 'block';
-  // 获取搜索框元素
-  const searchBoxInput = document.getElementsByClassName("ais-SearchBox-input")[0];
-  // 设置搜索框的值为当前选中的文本
-  searchBoxInput.value = window.getSelection().toString();
-  // 模拟按下回车键的事件
-  const enterKeyEvent = new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13 });
-  searchBoxInput.dispatchEvent(enterKeyEvent);
-  //var evt = document.createEvent("HTMLEvents");
-  //evt.initEvent("input", false, false);
-  //document.getElementsByClassName("local-search-box--input")[0].dispatchEvent(evt);
-}
-
-document.body.addEventListener('touchmove', function(e){
-
-}, { passive: false });
-function popupMenu() {
-  //window.oncontextmenu=function(){return false;}
-  window.oncontextmenu = function (event) {
-    if(event.ctrlKey||document.body.clientWidth<900) return true;
-    $('.rightMenu-group.hide').hide();
-    if (document.getSelection().toString()) {
-      $('#menu-text').show();
-    }
-    if (document.getElementById('post')) {
-      $('#menu-post').show();
-    } else {
-      if (document.getElementById('page')) {
-        $('#menu-post').show();
-      }
-    }
-    var el = window.document.body;
-    el = event.target;
-    var a=/^(?:http(s)?:\/\/)?[\w.-]+(?:\.[\w\.-]+)+[\w\-\._~:/?#[\]@!\$&'\*\+,;=.]+$/
-    if (a.test(window.getSelection().toString())&&el.tagName!="A"){
-      $('#menu-too').show()
-    }
-    if (el.tagName == 'A') {
-      $('#menu-to').show()
-      rmf.open = function () {
-        if(el.href.indexOf("http://")==-1&&el.href.indexOf("https://")==-1||el.href.indexOf("yisous.xyz")!=-1){
-          pjax.loadUrl(el.href)
-        }
-        else{
-          location.href = el.href
-        }
-      }
-      rmf.openWithNewTab = function () {
-        window.open(el.href);
-        // window.location.reload();
-      }
-      rmf.copyLink = function () {
-        let url = el.href
-        let txa = document.createElement("textarea");
-        txa.value = url;
-        document.body.appendChild(txa)
-        txa.select();
-        document.execCommand("Copy");
-        document.body.removeChild(txa);
-      }
-    }
-    if (el.tagName == 'IMG') {
-      $('#menu-img').show()
-      rmf.openWithNewTab = function () {
-        window.open(el.src);
-        // window.location.reload();
-      }
-      rmf.click = function () {
-        el.click()
-      }
-      rmf.copyLink = function () {
-        let url = el.src
-        let txa = document.createElement("textarea");
-        txa.value = url;
-        document.body.appendChild(txa)
-        txa.select();
-        document.execCommand("Copy");
-        document.body.removeChild(txa);
-      }
-      rmf.saveAs=function(){
-        var a = document.createElement('a');
-        var url = el.src;
-        var filename = url.split("/")[-1];
-        a.href = url;
-        a.download = filename;
-        a.click();
-        window.URL.revokeObjectURL(url);
-      }
-    } else if (el.tagName == "TEXTAREA" || el.tagName == "INPUT") {
-      $('#menu-paste').show();
-      // rmf.paste=function(){
-      //     input.addEventListener('paste', async event => {
-      //         event.preventDefault();
-      //         const text = await navigator.clipboard.readText();
-      //         el.value+=text;
-      //       });
-      // }
-      rmf.paste = function () {
-        navigator.permissions
-          .query({
-            name: 'clipboard-read'
-          })
-          .then(result => {
-            if (result.state == 'granted' || result.state == 'prompt') {
-              //读取剪贴板
-              navigator.clipboard.readText().then(text => {
-                console.log(text)
-                insertAtCursor(el, text)
-              })
-            } else {
-              Snackbar.show({
-                text: '请允许读取剪贴板！',
-                pos: 'top-center',
-                showAction: false,
-              })
-            }
-          })
-      }
-    }
-    let pageX = event.clientX + 10;
-    let pageY = event.clientY;
-    let rmWidth = $('#rightMenu').width();
-    let rmHeight = $('#rightMenu').height();
-    if (pageX + rmWidth > window.innerWidth) {
-      pageX -= rmWidth + 10;
-    }
-    if (pageY + rmHeight > window.innerHeight) {
-      pageY -= pageY + rmHeight - window.innerHeight;
-    }
-    mask=setMask();
-    window.onscroll=()=>{
-      rmf.showRightMenu(false);
-      window.onscroll=()=>{}
-      if (mask) {
-        // 判断 mask 是否有父节点
-        if (mask.parentNode) {
-          // 移除 mask 的父节点中的 mask
-          mask.parentNode.removeChild(mask);
-        } else {
-          console.error("Mask does not have a parent node.");
-        }
-      }
-    }
-    $(".rightMenu-item").click(()=>{
-      if (mask) {
-        // 判断 mask 是否有父节点
-        if (mask.parentNode) {
-          // 移除 mask 的父节点中的 mask
-          mask.parentNode.removeChild(mask);
-        } else {
-          console.error("Mask does not have a parent node.");
-        }
-      }
-    })
-    $(window).resize(()=>{
-      rmf.showRightMenu(false);
-      if (mask) {
-        // 判断 mask 是否有父节点
-        if (mask.parentNode) {
-          // 移除 mask 的父节点中的 mask
-          mask.parentNode.removeChild(mask);
-        } else {
-          console.error("Mask does not have a parent node.");
-        }
-      }
-    })
-    mask.onclick=()=>{
-      if (mask) {
-        // 判断 mask 是否有父节点
-        if (mask.parentNode) {
-          // 移除 mask 的父节点中的 mask
-          mask.parentNode.removeChild(mask);
-        } else {
-          console.error("Mask does not have a parent node.");
-        }
-      }
-    }
-    rmf.showRightMenu(true, pageY, pageX);
-    return false;
+  const hasPost = () => !!(document.getElementById('post') || document.getElementById('page'));
+  const groups = () => $$('.rightMenu-group', menu);
+  const showGroup = (selector) => {
+    const el = $(selector);
+    if (el) el.style.display = 'block';
   };
-  
-  window.addEventListener('click', function () {
-    rmf.showRightMenu(false);
-  });
-}
-if (!(navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i))) {
-  popupMenu()
-}
-const box = document.documentElement
 
-function addLongtabListener(target, callback) {
-  let timer = 0 // 初始化timer
-  
-  target.ontouchstart = () => {
-    timer = 0 // 重置timer
-    timer = setTimeout(() => {
-      callback();
-      timer = 0
-    }, 380) // 超时器能成功执行，说明是长按
-  }
-  
-  target.ontouchmove = () => {
-    clearTimeout(timer) // 如果来到这里，说明是滑动
-    timer = 0
-  }
-  
-  target.ontouchend = () => { // 到这里如果timer有值，说明此触摸时间不足380ms，是点击
-    if (timer) {
-      clearTimeout(timer)
+  let mask = null;
+
+  const closeMenu = () => {
+    menu.style.display = 'none';
+    mask?.remove();
+    mask = null;
+  };
+
+  // 半透明遮罩：接住「点空白处」的那一下
+  const ensureMask = () => {
+    if (mask) return mask;
+    mask = document.createElement('div');
+    mask.className = 'rmMask';
+    Object.assign(mask.style, {
+      position: 'fixed',
+      inset: '0',
+      background: '#fff',
+      opacity: '0',
+      zIndex: '998',
+    });
+    menu.style.zIndex = '19198';
+    mask.addEventListener('click', closeMenu);
+    document.body.appendChild(mask);
+    return mask;
+  };
+
+  window.rmf = window.rmf || {};
+
+  // ---------- 菜单本身 ----------
+
+  rmf.showRightMenu = (visible, x = 0, y = 0) => {
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
+    menu.style.display = visible ? 'block' : 'none';
+    if (!visible) mask?.remove(), (mask = null);
+  };
+
+  // ---------- 各个动作 ----------
+
+  /** 夜间/白天切换（和 switchNightMode 的区别：这里不播动画） */
+  rmf.switchDarkMode = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) {
+      window.activateLightMode?.();
+      window.saveToLocal?.set('theme', 'light', 2);
+    } else {
+      window.activateDarkMode?.();
+      window.saveToLocal?.set('theme', 'dark', 2);
     }
-  }
-}
+    if (typeof window.utterancesTheme === 'function') window.utterancesTheme();
+    if (typeof window.FB === 'object' && window.FB) window.loadFBComment?.();
+    if (window.DISQUS && document.getElementById('disqus_thread')?.children.length) {
+      setTimeout(() => window.disqusReset?.(), 200);
+    }
+  };
 
-addLongtabListener(box, popupMenu)
+  /** 把选中的文字引用进评论框 */
+  rmf.yinyong = () => {
+    const textarea = $('.el-textarea__inner');
+    const text = window.getSelection()?.toString() ?? '';
+    if (!textarea) {
+      toast('这里还没有评论框，引用不了哦', { pos: 'top-center' });
+      return;
+    }
+    textarea.value = `> ${text}\n\n`;
+    // 主动派发 input，Vue 那层才认这次改动
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    toast('已引用到评论框，建议不要删掉空行', { pos: 'top-center' });
+  };
+
+  /** 复制本文地址 */
+  rmf.copyWordsLink = async () => {
+    const ok = await copy(location.href);
+    toast(ok ? '链接复制成功！快去分享吧！' : '复制失败，请手动复制地址栏', { pos: 'top-right' });
+  };
+
+  /** 阅读模式 */
+  rmf.switchReadMode = () => {
+    const body = document.body;
+    body.classList.add('read-mode');
+    const exit = document.createElement('button');
+    exit.type = 'button';
+    exit.className = 'fas fa-sign-out-alt exit-readmode';
+    exit.addEventListener(
+      'click',
+      () => {
+        body.classList.remove('read-mode');
+        exit.remove();
+      },
+      { once: true }
+    );
+    body.appendChild(exit);
+  };
+
+  /** 全屏切换 */
+  rmf.fullScreen = async () => {
+    const label = document.getElementById('fullScreenText');
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (err) {
+      console.warn('[fullScreen]', err);
+    }
+    if (label) label.textContent = document.fullscreenElement ? '退出全屏' : '进入全屏';
+  };
+
+  /** 复制选中的文字 */
+  rmf.copySelect = async () => {
+    const text = window.getSelection()?.toString();
+    if (!text) return;
+    const ok = await copy(text);
+    if (!ok) toast('复制失败，请手动复制', { pos: 'top-center' });
+  };
+
+  /** 回到顶部 */
+  rmf.scrollToTop = () => {
+    // 旧版顺手清掉导航栏的内联样式（另一个魔改留下的），保留这一步
+    document.getElementsByClassName('menus_items')[1]?.setAttribute('style', '');
+    window.btf?.scrollToDest?.(0, 500);
+  };
+
+  /** 繁简转换（触发主题隐藏的 #translateLink 按钮） */
+  rmf.translate = () => document.getElementById('translateLink')?.click();
+
+  /** 另存图片到本地（文件名取 URL 最后一段） */
+  const downloadImage = (url) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = decodeURIComponent(new URL(url, location.href).pathname.split('/').pop() || 'image');
+    a.click();
+  };
+
+  // ---------- 右键时根据「点到了什么」决定显示哪些分组 ----------
+
+  const isLinkSelector = (target) => target?.tagName === 'A';
+
+  const bindLinkActions = (link) => {
+    const href = link.href;
+    rmf.open = () => (location.href = href);
+    rmf.openWithNewTab = () => window.open(href, '_blank', 'noopener');
+    rmf.copyLink = async (url = href) => {
+      const ok = await copy(url);
+      if (ok) toast('链接已复制', { pos: 'top-right' });
+    };
+  };
+
+  const bindImageActions = (img) => {
+    rmf.openWithNewTab = () => window.open(img.src, '_blank', 'noopener');
+    rmf.click = () => img.click();
+    rmf.copyLink = async () => {
+      const ok = await copy(img.src);
+      if (ok) toast('图片链接已复制', { pos: 'top-right' });
+    };
+    rmf.saveAs = () => downloadImage(img.src);
+  };
+
+  /** 光标处插入文本（粘贴用） */
+  const insertAtCursor = (field, value) => {
+    const { selectionStart: start, selectionEnd: end, scrollTop } = field;
+    if (typeof start !== 'number') {
+      field.value += value;
+      return;
+    }
+    field.value = field.value.slice(0, start) + value + field.value.slice(end);
+    field.selectionStart = field.selectionEnd = start + value.length;
+    field.scrollTop = scrollTop;
+    field.focus();
+  };
+
+  const bindInputActions = (field) => {
+    rmf.paste = async () => {
+      try {
+        insertAtCursor(field, await navigator.clipboard.readText());
+      } catch {
+        toast('请允许读取剪贴板！', { pos: 'top-center' });
+      }
+    };
+  };
+
+  const URL_RE = /^(?:https?:\/\/)?[\w.-]+(?:\.[\w.-]+)+[\w\-._~:/?#@!$&'*+,;=]+$/i;
+
+  const openMenu = (event) => {
+    // 窄屏 / 按住 Ctrl：不接管，交给浏览器默认菜单（addEventListener 里必须 return + preventDefault，
+    // 旧版靠 window.oncontextmenu = ... return false 才能拦住，addEventListener 的返回值没人管）
+    if (event.ctrlKey || document.body.clientWidth < 900) return;
+
+    // 先全部收起（.rightMenu-group.hide 的 display:none 由 CSS 负责）
+    groups().forEach((g) => (g.style.display = ''));
+
+    const target = event.target;
+    const selected = window.getSelection()?.toString() ?? '';
+
+    if (selected) showGroup('#menu-text');
+    if (hasPost()) showGroup('#menu-post');
+    if (selected && URL_RE.test(selected.trim()) && !isLinkSelector(target)) showGroup('#menu-too');
+
+    if (isLinkSelector(target)) {
+      showGroup('#menu-to');
+      bindLinkActions(target);
+    }
+
+    if (target?.tagName === 'IMG') {
+      showGroup('#menu-img');
+      bindImageActions(target);
+    } else if (target?.tagName === 'TEXTAREA' || target?.tagName === 'INPUT') {
+      showGroup('#menu-paste');
+      bindInputActions(target);
+    }
+
+    // 贴着鼠标放，但别超出视口
+    const { clientX, clientY } = event;
+    const { offsetWidth: menuWidth, offsetHeight: menuHeight } = menu;
+    const left = clientX + 10 + menuWidth > window.innerWidth ? clientX - menuWidth - 10 : clientX + 10;
+    const top = clientY + menuHeight > window.innerHeight ? clientY - menuHeight : clientY;
+
+    event.preventDefault();
+    ensureMask();
+    rmf.showRightMenu(true, left, top);
+  };
+
+  // ---------- 全局监听（只挂一次） ----------
+
+  window.addEventListener('contextmenu', openMenu);
+  window.addEventListener('click', (e) => {
+    // 点菜单项自己不算（由菜单项处理完再关）
+    if (!menu.contains(e.target)) closeMenu();
+  });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (menu.style.display === 'block') closeMenu();
+    },
+    { passive: true }
+  );
+  window.addEventListener('resize', closeMenu);
+
+  // 菜单项点击后统一收起
+  menu.addEventListener('click', closeMenu);
+
+})();

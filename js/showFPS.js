@@ -1,64 +1,40 @@
 /*
- * @Description: 显示FPS
+ * @Description: 每秒算一次 FPS 塞进 #fps
  * @Author: 5t5
  * @Time: 2024/1/28 11:42
+ *
+ * 2026-12-31 重构：用 requestAnimationFrame 自带的时间戳算帧率，
+ * 去掉了 webkitRequestAnimationFrame 回退和重复声明的 fps 变量；#fps 不存在直接退出。
  */
-  //if( window.localStorage.getItem("fpson") === "1" ){
-    //如果要使博客设置上面的设置项能生效，就把上面一行取消注释
-    var rAF = function () {
-      return (
-        window.requestAnimationFrame ||
-        window.webkitRequestAnimationFrame ||
-        function (callback) {
-          window.setTimeout(callback, 1000 / 60);
-        }
-      );
-    }();
-    var frame = 0;
-    var allFrameCount = 0;
-    var lastTime = Date.now();
-    var lastFameTime = Date.now();
-    var loop = function () {
-      var now = Date.now();
-      var fs = (now - lastFameTime);
-      var fps = Math.round(1000 / fs);
-      
-      lastFameTime = now;
-      // 不置 0，在动画的开头及结尾记录此值的差值算出 FPS
-      allFrameCount++;
-      frame++;
-      
-      if (now > 1000 + lastTime) {
-        var fps = Math.round((frame * 1000) / (now - lastTime));
-        if(fps<=6){
-          var kd=`<span style="color:#bd0000">卡成ppt</span>`
-        }
-        else if(fps<=10){
-          var kd=`<span style="color:red">电竞级帧率</span>`
-        }
-        else if(fps<=14){
-          var kd=`<span style="color:yellow">难受</span>`
-        }
-        else if(fps<24){
-          var kd=`<span style="color:orange">卡</span>`
-        }
-        else if(fps<=40){
-          var kd=`<span style="color:green">...</span>`
-        }
-        else{
-          var kd=`<span style="color:#425aef">正常</span>`
-        }
-        document.getElementById("fps").innerHTML=`FPS:${fps} ${kd}`;
-        frame = 0;
-        lastTime = now;
-      };
-      
-      rAF(loop);
-    }
-    
-    loop();
-  //} else {
-  //  $("#fps").hide()
-  //}
+(() => {
+  const el = document.getElementById('fps');
+  if (!el) return;
 
-//如果要使博客设置上面的设置项能生效，就把上面两行取消注释
+  // 从「卡成ppt」到「正常」，命中第一个 fps <= 上限的档
+  const LEVELS = [
+    [6, '#bd0000', '卡成ppt'],
+    [10, 'red', '电竞级帧率'],
+    [14, 'yellow', '难受'],
+    [24, 'orange', '卡'],
+    [40, 'green', '...'],
+    [Infinity, '#425aef', '正常'],
+  ];
+
+  let frames = 0;
+  let windowStart = performance.now();
+
+  const tick = (now) => {
+    frames++;
+    const elapsed = now - windowStart;
+    if (elapsed >= 1000) {
+      const fps = Math.round((frames * 1000) / elapsed);
+      const [, color, label] = LEVELS.find(([max]) => fps <= max);
+      el.innerHTML = `FPS:${fps} <span style="color:${color}">${label}</span>`;
+      frames = 0;
+      windowStart = now;
+    }
+    requestAnimationFrame(tick);
+  };
+
+  requestAnimationFrame(tick);
+})();

@@ -1,298 +1,297 @@
-function GithubCalendar(git_githubapiurl,git_color,git_user){
-    if(document.getElementById('github_container')){
-        var github_canlendar = (git_user,git_githubapiurl, git_color) => {
-            // 配置里 user 写成 "user=wutiaowu5t5"（给 API 用），显示/链接要去掉前缀
-            git_user = String(git_user || '').replace(/^user=/, '');
-            // 暗色主题下 0 次的格子用深灰（浅色 #ebedf0 在深色卡片上白得发亮）
-            var ghcalThemeColor = (x) => {
-                if (x === 0 && document.documentElement.getAttribute('data-theme') === 'dark') return '#2a2a2a';
-                return git_thiscolor(git_color, x);
-            };
-            var git_fixed = 'fixed';
-            var git_px = 'px';
-            var git_month = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
-            var git_monthchange = [];
-            var git_oneyearbeforeday = '';
-            var git_thisday = '';
-            var git_amonthago = '';
-            var git_aweekago = '';
-            var git_weekdatacore = 0;
-            var git_datacore = 0;
-            var git_total = 0;
-            var git_datadate = '';
-            var git_git_data = [];
-            var git_positionplusdata = [];
-            var git_firstweek = [];
-            var git_lastweek = [];
-            var git_beforeweek = [];
-            var git_thisweekdatacore = 0;
-            var git_mounthbeforeday = 0;
-            var git_mounthfirstindex = 0;
-            var git_crispedges = 'crispedges';
-            var git_thisdayindex = 0;
-            var git_amonthagoindex = 0;
-            var git_amonthagoweek = [];
-            var git_firstdate = [];
-            var git_first2date = [];
-            var git_montharrbefore = [];
-            var git_monthindex = 0;
-            
-            var retinaCanvas = (canvas, context, ratio) => {
-                if (ratio > 1) {
-                    var canvasWidth = canvas.width;
-                    var canvasHeight = canvas.height;
-                     canvas.width = canvasWidth * ratio;
-                     canvas.height = canvasHeight * ratio;
-                     canvas.style.width = '100%';
-                     canvas.style.height = canvasHeight + 'px';
-                     context.scale(ratio, ratio);
-                    }
-                }
-            
-var responsiveChart = () => {
-        if(document.getElementById("gitcanvas")){
-        var git_tooltip_container = document.getElementById('git_tooltip_container');
-        var ratio = window.devicePixelRatio || 1
-        var git_x = '';
-        var git_y = '';
-        var git_span1 = '';
-        var git_span2 = '';
-        var github_calendar_c = document.getElementById("gitcanvas");
-        github_calendar_c.style.width ='100%';
-        github_calendar_c.style.height ='';
-        var cmessage = document.getElementById("gitmessage");
-        var github_calendar_ctx = github_calendar_c.getContext("2d");
-        width = github_calendar_c.width = document.getElementById("gitcalendarcanvasbox").offsetWidth;
-        height = github_calendar_c.height = 9 * 0.96 * github_calendar_c.width / git_data.length;
-        retinaCanvas(github_calendar_c, github_calendar_ctx, ratio)
-        var linemaxwitdh = height / 9;
-        var lineminwitdh = 0.8 * linemaxwitdh;
-        var setposition = {x: 0.02 * width, y: 0.025 * width};
-        git_positionplusdata = [];
-        for (var week in git_data) {
-          weekdata = git_data[week];
-          for (var day in weekdata) {
-            var dataitem = {date: "", count: "", x: 0, y: 0};
-            git_positionplusdata.push(dataitem);
-            github_calendar_ctx.fillStyle = ghcalThemeColor(weekdata[day].count);
-            setposition.y = Math.round(setposition.y * 100) / 100;
-            dataitem.date = weekdata[day].date;
-            dataitem.count = weekdata[day].count;
-            dataitem.x = setposition.x;
-            dataitem.y = setposition.y;
-            github_calendar_ctx.fillRect(setposition.x, setposition.y, lineminwitdh, lineminwitdh);
-            setposition.y = setposition.y + linemaxwitdh
-          }
-          setposition.y = 0.025 * width;
-          setposition.x = setposition.x + linemaxwitdh;
-        }
-        // 月份/星期文字的位置必须用 CSS 宽度 width（绘制坐标系是 CSS 像素，retinaCanvas 已 scale）；
-        // 原来用 github_calendar_c.width（dpr>1 时是内部像素宽，乘了 ratio），125%/150% 缩放的屏幕上月份会跑出画布被裁
-        github_calendar_ctx.font = (width < 600 ? '9px Arial' : '600 10px Arial');
-        github_calendar_ctx.fillStyle = '#aaa';
-        if (width >= 560) {
-          github_calendar_ctx.fillText("日", 0, 1.9 * linemaxwitdh);
-          github_calendar_ctx.fillText("二", 0, 3.9 * linemaxwitdh);
-          github_calendar_ctx.fillText("四", 0, 5.9 * linemaxwitdh);
-          github_calendar_ctx.fillText("六", 0, 7.9 * linemaxwitdh);
-        }
-        var monthstep = width / 12;
-        for (var index in git_monthchange) {
-          var monthx = width / 24 + index * monthstep;
-          var monthw = github_calendar_ctx.measureText(git_monthchange[index]).width;
-          if (monthx + monthw > width - 2) monthx = Math.max(0, width - 2 - monthw);
-          github_calendar_ctx.fillText(git_monthchange[index], monthx, Math.max(0.7 * linemaxwitdh, width < 600 ? 9 : 10));
-        }
-        github_calendar_c.onmousemove = function (event) {
-          if (document.querySelector('.gitmessage')) {
-            git_tooltip_container.innerHTML = ""
-          }
-          getMousePos(github_calendar_c, event)
-        };
-        git_tooltip_container.onmousemove = function (event) {
-          if (document.querySelector('.gitmessage')) {
-            git_tooltip_container.innerHTML = ""
-          }
-        };
+/*
+ * @Description: GitHub 贡献日历（Zfour/hexo-github-calendar@1.21 的本地 fork + 修复）
+ * @Author: 5t5
+ * @Time: 2024/1/2（原版）；2026-12-30 修复 dpr / 暗色格子 / onscroll 覆盖；2026-12-31 重构语法
+ *
+ * 入口：window.GithubCalendar(apiUrl, color, user)，由 githubcalendar_html 里的内联脚本调用。
+ * 2026-12-31 重构：去掉一大堆隐式全局变量（git_data / width / height / lastweek / html / style 等
+ * 原来都没声明，靠「漏写 var」挂在 window 上），全部改成闭包内变量；tooltip 命中检测从
+ * 每次 mousemove 遍历 371 个格子改成一次索引计算；模板字符串拼 HTML。
+ * 行为、像素尺寸、颜色、tooltip 位置都与改前一致。
+ */
+(() => {
+  'use strict';
 
-        var getMousePos = (canvas, event) => {
-          var rect = canvas.getBoundingClientRect();
-          var x = (event.clientX - rect.left) * (width / rect.width);
-          var y = (event.clientY - rect.top) * (height / rect.height);
-          for (var item of git_positionplusdata) {
-            var lenthx = x - item.x;
-            var lenthy = y - item.y;
-            if (0 < lenthx && lenthx < lineminwitdh) {
-              if (0 < lenthy && lenthy < lineminwitdh) {
-                git_span1 = item.date;
-                git_span2 = item.count;
-                git_x = event.clientX - 100;
-                git_y = event.clientY - 60;
-                html = tooltip_html(git_x, git_y, git_span1, git_span2);
-                append_div_gitcalendar(git_tooltip_container, html)
-              }
-            }
-          }
-        }
-      }}
+  const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 
-            var addlastmonth = () => {
-                if (git_thisdayindex === 0) {
-                    thisweekcore(52);
-                    thisweekcore(51);
-                    thisweekcore(50);
-                    thisweekcore(49);
-                    thisweekcore(48);
-                    git_thisweekdatacore += git_firstdate[6].count;
-                    git_amonthago = git_firstdate[6].date
-                } else {
-                    thisweekcore(52);
-                    thisweekcore(51);
-                    thisweekcore(50);
-                    thisweekcore(49);
-                    thisweek2core();
-                    git_amonthago = git_first2date[git_thisdayindex - 1].date
-                }
-            }
+  const STYLE = `<style>#github_container{text-align:center;margin:0 auto;width:100%;display:flex;display:-webkit-flex;justify-content:center;align-items:center;flex-wrap:wrap;}.gitcalendar-graph text.wday,.gitcalendar-graph text.month{font-size:10px;fill:#aaa;}.contrib-legend{text-align:right;padding:0 14px 10px 0;display:inline-block;float:right;}.contrib-legend .legend{display:inline-block;list-style:none;margin:0 5px;position:relative;bottom:-1px;padding:0;}.contrib-legend .legend li{display:inline-block;width:10px;height:10px;}.text-small{font-size:12px;color:#767676;}.gitcalendar-graph{padding:15px 0 0;text-align:center;}.contrib-column{text-align:center;border-left:1px solid #ddd;border-top:1px solid #ddd;font-size:11px;}.contrib-column-first{border-left:0;}.table-column{padding:10px;display:table-cell;flex:1;vertical-align:top;}.contrib-number{font-weight:300;line-height:1.3em;font-size:24px;display:block;}.gitcalendar img.spinner{width:70px;margin-top:50px;min-height:70px;}.monospace{text-align:center;color:#000;font-family:monospace;}.monospace a{color:#1D75AB;text-decoration:none;}.contrib-footer{font-size:11px;padding:0 10px 12px;text-align:left;width:100%;box-sizing:border-box;height:26px;}.left.text-muted{float:left;margin-left:9px;color:#767676;}.left.text-muted a{color:#4078c0;text-decoration:none;}.left.text-muted a:hover,.monospace a:hover{text-decoration:underline;}h2.f4.text-normal.mb-3{display:none;}.float-left.text-gray{float:left;}#user-activity-overview{display:none;}.day-tooltip{white-space:nowrap;position:absolute;z-index:99999;padding:10px;font-size:12px;color:#959da5;text-align:center;background:rgba(0,0,0,.85);border-radius:3px;display:none;pointer-events:none;}.day-tooltip strong{color:#dfe2e5;}.day-tooltip.is-visible{display:block;}.day-tooltip:after{position:absolute;bottom:-10px;left:50%;width:5px;height:5px;box-sizing:border-box;margin:0 0 0 -5px;content:" ";border:5px solid transparent;border-top-color:rgba(0,0,0,.85)}.position-relative{width:100%;}/* 小屏不再隐藏统计列（原脚本的 media 规则已移除，样式见 css/tool/githubcalendar.css） */.angle-wrapper{z-index:9999;display:inline;width:200px;height:40px;position:relative;padding:5px 0;background:rgba(0,0,0,0.8);border-radius:8px;text-align:center;color:white;}.angle-box{position:fixed;padding:10px}.angle-wrapper span{padding-bottom:1em;}.angle-wrapper:before{content:"";width:0;height:0;border:10px solid transparent;border-top-color:rgba(0,0,0,0.8);position:absolute;left:47.5%;top:100%;}</style>`;
 
-            var thisweek2core = () => {
-                for (var i = git_thisdayindex - 1; i < git_first2date.length; i++) {
-                    git_thisweekdatacore += git_first2date[i].count
-                }
-            }
+  // 一次调用内的全部状态都放这里，不污染 window
+  let state = null;
+  let redrawObserver = null; // data-theme 变化重绘
+  let resizeObserver = null;
+  let redrawTimer = null;
 
-            var thisweekcore = (index)  => {
-                for (var item of git_data[index]) {
-                    git_thisweekdatacore += item.count
-                }
-            }
+  const scheduleRedraw = () => {
+    clearTimeout(redrawTimer);
+    redrawTimer = setTimeout(() => draw(), 150);
+  };
 
-            var addlastweek = () => {
-                for (var item of git_lastweek) {
-                    git_weekdatacore += item.count
-                }
-            }
+  // ---------- 工具 ----------
 
-            var addbeforeweek = () => {
-                for (var i = git_thisdayindex; i < git_beforeweek.length; i++) {
-                    git_weekdatacore += git_beforeweek[i].count
-                }
-            }
+  /** 数值 → 格子颜色（原 git_thiscolor 逻辑） */
+  const colorFor = (colors, count) => {
+    if (count === 0) return colors[0];
+    if (count < 2) return colors[1];
+    if (count < 20) return colors[Math.floor(count / 2)];
+    return colors[9];
+  };
 
-            var addweek = (data) => {
-                if (git_thisdayindex === 6) {
-                    git_aweekago = git_lastweek[0].date;
-                    addlastweek()
-                } else {
-                    lastweek = data.contributions[51];
-                    git_aweekago = lastweek[git_thisdayindex + 1].date;
-                    addlastweek();
-                    addbeforeweek()
-                }
-            }
+  const escapeHtml = (value) =>
+    String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-            fetch(git_githubapiurl).then(data => data.json()).then(data => {
-                if(document.getElementById('github_loading')){
-                    document.getElementById('github_loading').remove()};
-                git_data = data.contributions;
-                git_total = data.total;
-                git_first2date = git_data[48];
-                git_firstdate = git_data[47];
-                git_firstweek = data.contributions[0];
-                git_lastweek = data.contributions[52];
-                git_beforeweek = data.contributions[51];
-                git_thisdayindex = git_lastweek.length - 1;
-                git_thisday = git_lastweek[git_thisdayindex].date;
-                git_oneyearbeforeday = git_firstweek[0].date;
-                git_monthindex = git_thisday.substring(5, 7) * 1;
-                git_montharrbefore = git_month.splice(git_monthindex, 12 - git_monthindex);
-                git_monthchange = git_montharrbefore.concat(git_month);
-                addweek(data);
-                addlastmonth();
-                var html = github_main_box(git_monthchange, git_data, git_user, git_color, git_total, git_thisweekdatacore, git_weekdatacore, git_oneyearbeforeday, git_thisday, git_aweekago, git_amonthago);
-                append_div_gitcalendar(github_container, html);
-                responsiveChart()
-                // 切深浅色主题（html[data-theme] 变化）时重绘一次，格子颜色跟着变
-                if (window.MutationObserver && !window.__ghcalThemeObserver) {
-                    window.__ghcalThemeObserver = new MutationObserver(function () { responsiveChart() });
-                    window.__ghcalThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-                }
-                // 用 addEventListener，不用 window.onresize / window.onscroll 直接赋值（会把 readPercent.js / rightMenu.js 的监听顶掉）
-                var ghcalRedrawTimer = null;
-                var ghcalScheduleRedraw = function () {
-                    clearTimeout(ghcalRedrawTimer);
-                    ghcalRedrawTimer = setTimeout(function () { responsiveChart() }, 150);
-                };
-                window.addEventListener('resize', ghcalScheduleRedraw);
-                window.addEventListener('orientationchange', ghcalScheduleRedraw);
-                // ResizeObserver 兜底：容器宽度变化（侧栏折叠、滚动条出现、设备模拟等）没触发 window resize 也能重绘
-                if (window.ResizeObserver && !window.__ghcalResizeObserver) {
-                    window.__ghcalResizeObserver = new ResizeObserver(ghcalScheduleRedraw);
-                    window.__ghcalResizeObserver.observe(document.getElementById('gitcalendarcanvasbox'));
-                }
-                window.addEventListener('scroll', function () {
-                    var tip = document.getElementById('git_tooltip_container');
-                    if (tip && document.querySelector('.gitmessage')) tip.innerHTML = "";
-                }, { passive: true });
-            }).catch(function (error) {
-                console.log(error)
-            });
-            var git_thiscolor = (color, x) => {
-                if (x === 0) {
-                    var i = parseInt(x / 2);
-                    return color[0]
-                } else if (x < 2) {
-                    return color[1]
-                } else if (x < 20) {
-                    var i = parseInt(x / 2);
-                    return color[i]
-                } else {
-                    return color[9]
-                }
-            };
-            var tooltip_html = (x, y, span1, span2) => {
-                var html = '';
-                html += '<div class="gitmessage" style="top:' + y + 'px;left:' + x + 'px;position: fixed;z-index:9999"><div class="angle-wrapper" style="display:block;"><span>' + span1 + '&nbsp;</span><span>' + span2 + ' 次上传</span></div></div>';
-                return html
-            };
-            var github_canvas_box = () => {
-                var html = '<div id="gitcalendarcanvasbox"> <canvas id="gitcanvas" style="animation: none;"></canvas></div>';
-                return html
-            };
-            var github_info_box = (user, color) => {
-                var html = '';
-                var firstSwatch = document.documentElement.getAttribute('data-theme') === 'dark' ? '#2a2a2a' : color[0];
-                html += '<div id="git_tooltip_container"></div><div class="contrib-footer clearfix mt-1 mx-3 px-3 pb-1"><div class="float-left text-gray">数据来源 <a href="https://github.com/' + user + '" target="blank">@' + user + '</a></div><div class="contrib-legend text-gray">Less <ul class="legend"><li style="background-color:' + firstSwatch + '"></li><li style="background-color:' + color[2] + '"></li><li style="background-color:' + color[4] + '"></li><li style="background-color:' + color[6] + '"></li><li style="background-color:' + color[8] + '"></li></ul>More </div></div>';
-                return html
-            };
-            var github_main_box = (monthchange, git_data, user, color, total, thisweekdatacore, weekdatacore, oneyearbeforeday, thisday, aweekago, amonthago) => {
-                var html = '';
-                var canvasbox = github_canvas_box();
-                var infobox = github_info_box(user, color);
-                var style = github_main_style();
-                html += '<div class="position-relative"><div class="border py-2 graph-before-activity-overview"><div class="js-gitcalendar-graph mx-md-2 mx-3 d-flex flex-column flex-items-end flex-xl-items-center overflow-hidden pt-1 is-graph-loading graph-canvas gitcalendar-graph height-full text-center">' + canvasbox + '</div>' + infobox + '</div></div>';
-                html += '<div style="display:flex;width:100%"><div class="contrib-column contrib-column-first table-column"><span class="text-muted">过去一年提交</span><span class="contrib-number">' + total + '</span><span class="text-muted">' + oneyearbeforeday + '&nbsp;-&nbsp;' + thisday + '</span></div><div class="contrib-column table-column"><span class="text-muted">最近一月提交</span><span class="contrib-number">' + thisweekdatacore + '</span><span class="text-muted">' + amonthago + '&nbsp;-&nbsp;' + thisday + '</span></div><div class="contrib-column table-column"><span class="text-muted">最近一周提交</span><span class="contrib-number">' + weekdatacore + '</span><span class="text-muted">' + aweekago + '&nbsp;-&nbsp;' + thisday + '</span></div></div>' + style;
-                return html
-            };
-            var github_main_style = () => {
-                style = '<style>#github_container{text-align:center;margin:0 auto;width:100%;display:flex;display:-webkit-flex;justify-content:center;align-items:center;flex-wrap:wrap;}.gitcalendar-graph text.wday,.gitcalendar-graph text.month{font-size:10px;fill:#aaa;}.contrib-legend{text-align:right;padding:0 14px 10px 0;display:inline-block;float:right;}.contrib-legend .legend{display:inline-block;list-style:none;margin:0 5px;position:relative;bottom:-1px;padding:0;}.contrib-legend .legend li{display:inline-block;width:10px;height:10px;}.text-small{font-size:12px;color:#767676;}.gitcalendar-graph{padding:15px 0 0;text-align:center;}.contrib-column{text-align:center;border-left:1px solid #ddd;border-top:1px solid #ddd;font-size:11px;}.contrib-column-first{border-left:0;}.table-column{padding:10px;display:table-cell;flex:1;vertical-align:top;}.contrib-number{font-weight:300;line-height:1.3em;font-size:24px;display:block;}.gitcalendar img.spinner{width:70px;margin-top:50px;min-height:70px;}.monospace{text-align:center;color:#000;font-family:monospace;}.monospace a{color:#1D75AB;text-decoration:none;}.contrib-footer{font-size:11px;padding:0 10px 12px;text-align:left;width:100%;box-sizing:border-box;height:26px;}.left.text-muted{float:left;margin-left:9px;color:#767676;}.left.text-muted a{color:#4078c0;text-decoration:none;}.left.text-muted a:hover,.monospace a:hover{text-decoration:underline;}h2.f4.text-normal.mb-3{display:none;}.float-left.text-gray{float:left;}#user-activity-overview{display:none;}.day-tooltip{white-space:nowrap;position:absolute;z-index:99999;padding:10px;font-size:12px;color:#959da5;text-align:center;background:rgba(0,0,0,.85);border-radius:3px;display:none;pointer-events:none;}.day-tooltip strong{color:#dfe2e5;}.day-tooltip.is-visible{display:block;}.day-tooltip:after{position:absolute;bottom:-10px;left:50%;width:5px;height:5px;box-sizing:border-box;margin:0 0 0 -5px;content:" ";border:5px solid transparent;border-top-color:rgba(0,0,0,.85)}.position-relative{width:100%;}/* 小屏不再隐藏统计列（原脚本的 media 规则已移除，样式见 css/tool/githubcalendar.css） */.angle-wrapper{z-index:9999;display:inline;width:200px;height:40px;position:relative;padding:5px 0;background:rgba(0,0,0,0.8);border-radius:8px;text-align:center;color:white;}.angle-box{position:fixed;padding:10px}.angle-wrapper span{padding-bottom:1em;}.angle-wrapper:before{content:"";width:0;height:0;border:10px solid transparent;border-top-color:rgba(0,0,0,0.8);position:absolute;left:47.5%;top:100%;}</style>';
-                return style
-            }
-        };
-        var append_div_gitcalendar = (parent, text) => {
-            if (typeof text === 'string') {
-                var temp = document.createElement('div');
-                temp.innerHTML = text;
-                var frag = document.createDocumentFragment();
-                while (temp.firstChild) {
-                    frag.appendChild(temp.firstChild)
-                }
-                parent.appendChild(frag)
-            } else {
-                parent.appendChild(text)
-            }
-        };
-        var github_container = document.getElementById('github_container');
-        var github_loading = document.getElementById('github_loading');
-        github_canlendar(git_user,git_githubapiurl, git_color)}
-}
+  /** 把 HTML 字符串/节点挂到容器里（一次性替换，不逐段 append） */
+  const setHtml = (parent, html) => {
+    parent.replaceChildren();
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    parent.appendChild(tpl.content);
+  };
+
+  const appending = (parent, html) => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    parent.appendChild(tpl.content);
+  };
+
+  // ---------- 绘制 ----------
+
+  /** 高 DPI 屏放大画布，返回 CSS 像素宽高 */
+  const setupCanvas = (canvas, dpr) => {
+    const cssWidth = canvas.parentElement.clientWidth || canvas.clientWidth;
+    const cssHeight = (9 * 0.96 * cssWidth) / state.weeks.length;
+
+    canvas.style.width = '100%';
+    canvas.style.height = `${cssHeight}px`;
+    canvas.width = Math.round(cssWidth * dpr);
+    canvas.height = Math.round(cssHeight * dpr);
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // 以后都按 CSS 像素画
+    return { ctx, width: cssWidth, height: cssHeight };
+  };
+
+  const draw = () => {
+    if (!state) return;
+    const canvas = document.getElementById('gitcanvas');
+    const canvasBox = document.getElementById('gitcalendarcanvasbox');
+    if (!canvas || !canvasBox) return;
+    const tooltipContainer = document.getElementById('git_tooltip_container');
+    if (!tooltipContainer) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const { ctx, width, height } = setupCanvas(canvas, dpr);
+    const cellStep = height / 9; // 格子边长（含间距）
+    const cellSize = 0.8 * cellStep; // 实际画的方块
+    const originX = 0.02 * width;
+    const originY = 0.025 * width;
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const cellColor = (count) => (count === 0 && isDark ? '#2a2a2a' : colorFor(state.colors, count));
+
+    // 逐周逐日画格子；顺序是「周在外、日在内」，所以第 n 个格子 = 第 floor(n/7) 周
+    const cells = [];
+    state.weeks.forEach((week, weekIndex) => {
+      week.forEach((day, dayIndex) => {
+        const x = originX + weekIndex * cellStep;
+        const y = originY + dayIndex * cellStep;
+        ctx.fillStyle = cellColor(day.count);
+        ctx.fillRect(x, y, cellSize, cellSize);
+        cells.push({ date: day.date, count: day.count });
+      });
+    });
+
+    // 星期标签（宽度够才画）
+    if (width >= 560) {
+      ctx.font = '9px Arial';
+      ctx.fillStyle = '#aaa';
+      ['日', '二', '四', '六'].forEach((label, i) => {
+        ctx.fillText(label, 0, (1.9 + i * 2) * cellStep);
+      });
+    }
+
+    // 月份标签：12 等分，靠右时往回收，别跑出画布
+    ctx.font = width < 600 ? '9px Arial' : '600 10px Arial';
+    ctx.fillStyle = '#aaa';
+    const monthStep = width / 12;
+    const labelY = Math.max(0.7 * cellStep, width < 600 ? 9 : 10);
+    state.months.forEach((month, i) => {
+      let x = width / 24 + i * monthStep;
+      const w = ctx.measureText(month).width;
+      if (x + w > width - 2) x = Math.max(0, width - 2 - w);
+      ctx.fillText(month, x, labelY);
+    });
+
+    // 悬停提示：直接按坐标反推是哪个格子（O(1)，原版每次 mousemove 扫 371 个）
+    const hideTip = () => {
+      if (tooltipContainer.querySelector('.gitmessage')) tooltipContainer.innerHTML = '';
+    };
+
+    canvas.onmousemove = (event) => {
+      hideTip();
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * (width / rect.width);
+      const y = (event.clientY - rect.top) * (height / rect.height);
+
+      const weekIndex = Math.floor((x - originX) / cellStep);
+      const dayIndex = Math.floor((y - originY) / cellStep);
+      if (weekIndex < 0 || weekIndex >= state.weeks.length || dayIndex < 0 || dayIndex >= 7) return;
+
+      // 格子只占 cellSize，留白部分不响应（与原版的边界判断一致）
+      const offsetX = x - (originX + weekIndex * cellStep);
+      const offsetY = y - (originY + dayIndex * cellStep);
+      if (offsetX <= 0 || offsetX >= cellSize || offsetY <= 0 || offsetY >= cellSize) return;
+
+      const cell = state.weeks[weekIndex]?.[dayIndex];
+      if (!cell) return;
+
+      const tipX = event.clientX - 100;
+      const tipY = event.clientY - 60;
+      appending(
+        tooltipContainer,
+        `<div class="gitmessage" style="top:${tipY}px;left:${tipX}px;position:fixed;z-index:9999"><div class="angle-wrapper" style="display:block"><span>${escapeHtml(cell.date)}&nbsp;</span><span>${escapeHtml(cell.count)} 次上传</span></div></div>`
+      );
+    };
+
+    canvas.onmouseleave = hideTip;
+    tooltipContainer.onmousemove = hideTip;
+  };
+
+  // ---------- 模板 ----------
+
+  const infoBox = (user, colors) => {
+    const first = document.documentElement.getAttribute('data-theme') === 'dark' ? '#2a2a2a' : colors[0];
+    return `<div id="git_tooltip_container"></div>
+      <div class="contrib-footer clearfix mt-1 mx-3 px-3 pb-1">
+        <div class="float-left text-gray">数据来源 <a href="https://github.com/${escapeHtml(user)}" target="blank">@${escapeHtml(user)}</a></div>
+        <div class="contrib-legend text-gray">Less
+          <ul class="legend">
+            <li style="background-color:${first}"></li>
+            <li style="background-color:${colors[2]}"></li>
+            <li style="background-color:${colors[4]}"></li>
+            <li style="background-color:${colors[6]}"></li>
+            <li style="background-color:${colors[8]}"></li>
+          </ul>More
+        </div>
+      </div>`;
+  };
+
+  const mainBox = ({ user, colors, total, monthTotal, weekTotal, fromDate, toDate, monthFrom, weekFrom }) => `
+    <div class="position-relative">
+      <div class="border py-2 graph-before-activity-overview">
+        <div class="js-gitcalendar-graph mx-md-2 mx-3 d-flex flex-column flex-items-end flex-xl-items-center overflow-hidden pt-1 is-graph-loading graph-canvas gitcalendar-graph height-full text-center">
+          <div id="gitcalendarcanvasbox"><canvas id="gitcanvas" style="animation: none"></canvas></div>
+        </div>
+        ${infoBox(user, colors)}
+      </div>
+    </div>
+    <div style="display:flex;width:100%">
+      <div class="contrib-column contrib-column-first table-column"><span class="text-muted">过去一年提交</span><span class="contrib-number">${total}</span><span class="text-muted">${fromDate}&nbsp;-&nbsp;${toDate}</span></div>
+      <div class="contrib-column table-column"><span class="text-muted">最近一月提交</span><span class="contrib-number">${monthTotal}</span><span class="text-muted">${monthFrom}&nbsp;-&nbsp;${toDate}</span></div>
+      <div class="contrib-column table-column"><span class="text-muted">最近一周提交</span><span class="contrib-number">${weekTotal}</span><span class="text-muted">${weekFrom}&nbsp;-&nbsp;${toDate}</span></div>
+    </div>${STYLE}`;
+
+  // ---------- 统计 ----------
+
+  const sum = (days) => days.reduce((acc, d) => acc + d.count, 0);
+
+  /** 最近一周/最近一月的提交数 + 两个起始日期（原 addweek / addlastmonth 的等价物） */
+  const computeTotals = (contributions) => {
+    const thisdayindex = contributions[52].length - 1; // 本周已经过去几天
+    const lastWeek = contributions[52];
+    const beforeWeek = contributions[51];
+    const first2date = contributions[48];
+    const firstdate = contributions[47];
+
+    // 最近一周：最后一周全部 + 上一周从「今天的位置」起的那几天
+    const weekTotal =
+      sum(lastWeek) + (thisdayindex === 6 ? 0 : sum(beforeWeek.slice(thisdayindex)));
+    const weekFrom = thisdayindex === 6 ? lastWeek[0].date : beforeWeek[thisdayindex + 1].date;
+
+    // 最近一月：最后 4 周 + 第 5 周（再往前数两周的同一位置）
+    let monthTotal = sum(contributions[52]) + sum(contributions[51]) + sum(contributions[50]) + sum(contributions[49]);
+    let monthFrom;
+    if (thisdayindex === 0) {
+      monthTotal += sum(contributions[48]) + firstdate[6].count;
+      monthFrom = firstdate[6].date;
+    } else {
+      monthTotal += sum(first2date.slice(thisdayindex - 1));
+      monthFrom = first2date[thisdayindex - 1].date;
+    }
+
+    return { thisdayindex, weekTotal, weekFrom, monthTotal, monthFrom };
+  };
+
+  // ---------- 入口 ----------
+
+  window.GithubCalendar = (apiUrl, colors, rawUser) => {
+    const container = document.getElementById('github_container');
+    if (!container) return;
+
+    // 配置里 user 写成 "user=wutiaowu5t5"（给 API 用），显示和链接要去掉前缀
+    const user = String(rawUser || '').replace(/^user=/, '');
+
+    fetch(apiUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`GitHub calendar API HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        document.getElementById('github_loading')?.remove();
+
+        const weeks = data.contributions;
+        const lastWeek = weeks[52];
+        const today = lastWeek[lastWeek.length - 1].date;
+
+        // 月份标签从「当前月」开始排，跨年时把前面的月份挪到后面
+        const monthIndex = Number(today.slice(5, 7));
+        const months = MONTHS.slice(monthIndex).concat(MONTHS.slice(0, monthIndex));
+
+        const { weekTotal, weekFrom, monthTotal, monthFrom } = computeTotals(weeks);
+
+        state = { weeks, colors, months: months.length ? months : MONTHS };
+
+        setHtml(
+          container,
+          mainBox({
+            user,
+            colors,
+            total: data.total,
+            monthTotal,
+            weekTotal,
+            fromDate: weeks[0][0].date,
+            toDate: today,
+            monthFrom,
+            weekFrom,
+          })
+        );
+
+        draw();
+
+        // 切深浅色主题时重画（格子颜色跟着变）
+        redrawObserver ??= new MutationObserver(() => draw());
+        redrawObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+        // 容器宽度变化（侧栏折叠 / 滚动条 / 改窗口大小）时重画；不用 window.onresize，避免顶掉别人的监听
+        resizeObserver ??= new ResizeObserver(scheduleRedraw);
+        resizeObserver.observe(document.getElementById('gitcalendarcanvasbox'));
+        window.addEventListener('resize', scheduleRedraw);
+        window.addEventListener('orientationchange', scheduleRedraw);
+
+        // 滚动时收起 tooltip（position: fixed，滚走就不该还在）
+        window.addEventListener(
+          'scroll',
+          () => {
+            const tip = document.getElementById('git_tooltip_container');
+            if (tip?.querySelector('.gitmessage')) tip.innerHTML = '';
+          },
+          { passive: true }
+        );
+      })
+      .catch((err) => {
+        // 接口挂了：把 loading 去掉、至少别一直转圈
+        console.warn('[GithubCalendar]', err);
+        document.getElementById('github_loading')?.remove();
+      });
+  };
+})();

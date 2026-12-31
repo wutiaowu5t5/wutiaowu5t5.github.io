@@ -1,24 +1,25 @@
 /*
- * @Description: 右下角分享按钮
+ * @Description: 右下角分享按钮：复制「标题 + 链接」到剪贴板
  * @Author: 5t5
  * @Time: 2024/1/30 9:52
+ *
+ * 2026-12-31 重构：
+ *  - alert() 换成 Snackbar 轻提示；
+ *  - 复制走 siteTool.copy（Clipboard API 失败会退到 execCommand，非 https 也能用），
+ *    回读结果显示成功/失败，不再「写失败也弹成功」；
+ *  - 站点标题后缀用正则去，不再硬编码 length - 14。
  */
-// 分享本页
-function share_() {
-  let url = window.location.origin + window.location.pathname
-  try {
-    // 截取标题
-    var title = document.title;
-    var subTitle = title.endsWith("| Nanami Kento") ? title.substring(0, title.length - 14) : title;
-    navigator.clipboard.writeText('Nanami Kento的站内分享\n标题：' + subTitle + '\n链接：' + url + '\n欢迎来访！');
-    
-    alert("成功复制分享信息🎉您现在可以通过粘贴直接跟小伙伴分享了！")
-  } catch (err) {
-    console.error( '复制失败！', err );
-  }
-}
+(() => {
+  const { copy, toast, debounce } = window.siteTool;
 
-// 防抖
-function share() {
-  debounce(share_, 300);
-}
+  window.share = debounce(async () => {
+    const { origin, pathname } = location;
+    const title = document.title.replace(/\s*\|\s*Nanami Kento$/, '');
+    const text = `Nanami Kento的站内分享\n标题：${title}\n链接：${origin}${pathname}\n欢迎来访！`;
+
+    const ok = await copy(text);
+    toast(ok ? '链接已复制，快去粘贴给小伙伴吧 🎉' : '复制失败，请手动复制地址栏链接', {
+      pos: 'top-center',
+    });
+  }, 300);
+})();

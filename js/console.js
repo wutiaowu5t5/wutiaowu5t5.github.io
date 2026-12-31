@@ -1,20 +1,18 @@
 /*
- * @Description: 控制台输出
+ * @Description: 控制台输出（字符画欢迎语 + 建站天数 + 吉祥话）
  * @Author: 5t5
  * @Time: 2024/1/31 14:50
+ *
+ * 2026-12-31 重构：
+ *  - 删掉了结尾「console.log/warn/error = function(){}」那段静音覆盖 —— 它把全站日志都吞了，
+ *    包括别的脚本的报错，排查问题时等于蒙眼；现在只负责打印，不再动 console 本身。
  */
+(() => {
+  // 建站时间（只影响这里显示的「已运行 N 天」）
+  const BUILD_DATE = new Date(1999, 11, 11, 10, 50, 0);
+  const days = Math.floor((Date.now() - BUILD_DATE.getTime()) / 86400000);
 
-var now1 = new Date();
-
-function createtime1() {
-  var grt = new Date("12/11/1999 10:50:00"); //此处修改你的建站时间或者网站上线时间
-  now1.setTime(now1.getTime() + 250);
-  var days = (now1 - grt) / 1000 / 60 / 60 / 24;
-  var dnum = Math.floor(days);
-  
-  var ascll = [
-    `欢迎来到Nanami Kento的Blog!`,
-    `
+  const ART = `
          
          ,--.                                                                            ,--.
        ,--.'|                                              ____                      ,--/  /|                         ___
@@ -31,59 +29,23 @@ function createtime1() {
 ;   |.'     |  ,     .-./'---'      |  ,     .-./'---'           |  ,   /         ;   |,'     \\   \\  /'---'          ---\`-'
 '---'        \`--\`---'                \`--\`---'                     ---\`-'          '---'        \`----'
     
-    `,
-    "已运行",
-    dnum,
-    "天  ©2022 By Nanami Kento",
-  ];
-  
-  setTimeout(
-    console.log.bind(
-      console,
-      `\n%c${ascll[0]} %c ${ascll[1]} %c ${ascll[2]} %c${ascll[3]}%c ${ascll[4]}`,
-      "color:#39c5bb",
-      "",
-      "color:#39c5bb",
-      "color:#39c5bb",
-      "color:#39c5bb",
-    )
-  );
-}
+    `;
 
-createtime1();
+  const brand = 'color:#39c5bb';
 
-function createtime2() {
-  var ascll2 = [`NCC2-036`, `调用前置摄像头拍照成功，识别为「客人」`];
-  
-  setTimeout(
-    console.log.bind(
-      console,
-      `%c ${ascll2[0]} %c ${ascll2[1]}`,
-      "color:white; background-color:#10bcc0",
-      "",
-    )
+  console.log(
+    `%c欢迎来到 Nanami Kento 的 Blog! %c${ART}%c已运行 %c${days}%c 天  ©2022 By Nanami Kento`,
+    brand,
+    '',
+    brand,
+    brand,
+    brand
   );
-  
-  setTimeout(console.log.bind(console, "%c WELCOME %c 欢迎光临", "color:white; background-color:#23c682", ""));
-  
-  setTimeout(
-    console.warn.bind(
-      console,
-      "%c ⚡ Powered by Nanami Kento %c 你正在访问Nanami Kento的Blog",
-      "color:white; background-color:#f0ad4e",
-      ""
-    )
-  );
-  
-  setTimeout(console.log.bind(console, "%c W23-12 %c 系统监测到你已打开控制台", "color:white; background-color:#4f90d9", ""));
-  
-  setTimeout(
-    console.warn.bind(console, "%c S013-782 %c 你现在正处于监控中", "color:white; background-color:#d9534f", "")
-  );
-}
-createtime2();
 
-// 重写console方法
-console.log = function () { };
-console.error = function () { };
-console.warn = function () { };
+  // Bad Apple 梗：欢迎语后面跟的五条「系统日志」
+  console.log('%c NCC2-036 %c调用前置摄像头拍照成功，识别为「客人」', 'color:white;background:#10bcc0', '');
+  console.log('%c WELCOME %c欢迎光临', 'color:white;background:#23c682', '');
+  console.warn('%c ⚡ Powered by Nanami Kento %c你正在访问 Nanami Kento 的 Blog', 'color:white;background:#f0ad4e', '');
+  console.log('%c W23-12 %c系统监测到你已打开控制台', 'color:white;background:#4f90d9', '');
+  console.warn('%c S013-782 %c你现在正处于监控中', 'color:white;background:#d9534f', '');
+})();

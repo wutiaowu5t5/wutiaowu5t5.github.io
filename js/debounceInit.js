@@ -1,31 +1,18 @@
 /*
- * @Description: 防抖函数
+ * @Description: 复制选中文字时给个提醒
  * @Author: 5t5
  * @Time: 2024/1/30 9:48
+ *
+ * 2026-12-31 重构：原先用 new Vue({data(){$notify(...)}}) 弹提示，但页面根本没加载 Vue，
+ * 每次复制都抛 ReferenceError；改用全站都在用的 Snackbar（走 siteTool.toast）。
  */
-// 防抖全局计时器
-let TT = null;    //time用来控制事件的触发
-// 防抖函数:fn->逻辑 time->防抖时间
-function debounce(fn, time) {
-  if (TT !== null) clearTimeout(TT);
-  TT = setTimeout(fn, time);
-}
+(() => {
+  const { debounce, toast } = window.siteTool;
 
-// 复制提醒
-document.addEventListener("copy", function () {
-  debounce(function () {
-    new Vue({
-      data: function () {
-        this.$notify({
-          title: "哎嘿！复制成功🍬",
-          message: "若要转载最好保留原文链接哦，给你一个大大的赞！",
-          position: 'top-left',
-          offset: 50,
-          showClose: true,
-          type: "success",
-          duration: 5000
-        });
-      }
-    })
-  }, 300);
-})
+  document.addEventListener(
+    'copy',
+    debounce(() => {
+      toast('哎嘿！复制成功🍬 若要转载最好保留原文链接哦，给你一个大大的赞！', { pos: 'top-left' });
+    }, 300)
+  );
+})();

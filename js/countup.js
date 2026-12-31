@@ -1,214 +1,167 @@
 /*
- * @Description: 数字递增滚动
+ * @Description: 数字递增滚动（CountUp.js 1.9.2 的等价重写）
  * @Author: 5t5
  * @Time: 2024/3/5 12:00
+ *
+ * 2026-12-31 重构：改为 class 写法，去掉 requestAnimationFrame 的 webkit/moz/ms/o 前缀回退，
+ * 不再往 window 上污染中间变量。对外 API 与原版一致：
+ *   const c = new CountUp(target, startVal, endVal, decimals, duration, options)
+ *   c.start(callback) / c.pauseResume() / c.reset() / c.update(newEndVal) / c.version()
  */
-var CountUp = function (target, startVal, endVal, decimals, duration, options) {
-  var self = this;
-  self.version = function () {
-    return "1.9.2";
-  };
-  self.options = {
-    useEasing: true,
-    useGrouping: true,
-    separator: ",",
-    decimal: ".",
-    easingFn: easeOutExpo,
-    formattingFn: formatNumber,
-    prefix: "",
-    suffix: "",
-    numerals: [],
-  };
-  if (options && typeof options === "object") {
-    for (var key in self.options) {
-      if (options.hasOwnProperty(key) && options[key] !== null) {
-        self.options[key] = options[key];
+(() => {
+  'use strict';
+
+  const easeOutExpo = (t, b, c, d) => (c * (-(10 ** ((-10 * t) / d)) + 1) * 1024) / 1023 + b;
+  const isNumber = (n) => typeof n === 'number' && !Number.isNaN(n);
+
+  class CountUp {
+    constructor(target, startVal, endVal, decimals = 0, duration = 2, options = null) {
+      this.options = {
+        useEasing: true,
+        useGrouping: true,
+        separator: ',',
+        decimal: '.',
+        easingFn: easeOutExpo,
+        prefix: '',
+        suffix: '',
+        numerals: [],
+        ...(options && typeof options === 'object' ? options : {}),
+      };
+      if (this.options.separator === '') this.options.useGrouping = false;
+
+      this.target = target;
+      this.startVal = Number(startVal);
+      this.endVal = Number(endVal);
+      this.decimals = Math.max(0, decimals || 0);
+      this.duration = Number(duration) * 1000 || 2000;
+      this.countDown = this.startVal > this.endVal;
+      this.frameVal = this.startVal;
+      this.initialized = false;
+      this.paused = false;
+      this.error = '';
+
+      if (this.initialize()) this.printValue(this.startVal);
+    }
+
+    version() {
+      return '1.9.2';
+    }
+
+    initialize() {
+      if (this.initialized) return true;
+      this.error = '';
+      this.el = typeof this.target === 'string' ? document.getElementById(this.target) : this.target;
+      if (!this.el) {
+        this.error = '[CountUp] target is null or undefined';
+        return false;
       }
-    }
-  }
-  if (self.options.separator === "") {
-    self.options.useGrouping = false;
-  } else {
-    self.options.separator = "" + self.options.separator;
-  }
-  var lastTime = 0;
-  var vendors = ["webkit", "moz", "ms", "o"];
-  for (var x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
-    window.requestAnimationFrame = window[vendors[x] + "RequestAnimationFrame"];
-    window.cancelAnimationFrame =
-      window[vendors[x] + "CancelAnimationFrame"] || window[vendors[x] + "CancelRequestAnimationFrame"];
-  }
-  if (!window.requestAnimationFrame) {
-    window.requestAnimationFrame = function (callback, element) {
-      var currTime = new Date().getTime();
-      var timeToCall = Math.max(0, 16 - (currTime - lastTime));
-      var id = window.setTimeout(function () {
-        callback(currTime + timeToCall);
-      }, timeToCall);
-      lastTime = currTime + timeToCall;
-      return id;
-    };
-  }
-  if (!window.cancelAnimationFrame) {
-    window.cancelAnimationFrame = function (id) {
-      clearTimeout(id);
-    };
-  }
-  function formatNumber(num) {
-    num = num.toFixed(self.decimals);
-    num += "";
-    var x, x1, x2, x3, i, l;
-    x = num.split(".");
-    x1 = x[0];
-    x2 = x.length > 1 ? self.options.decimal + x[1] : "";
-    if (self.options.useGrouping) {
-      x3 = "";
-      for (i = 0, l = x1.length; i < l; ++i) {
-        if (i !== 0 && i % 3 === 0) {
-          x3 = self.options.separator + x3;
-        }
-        x3 = x1[l - i - 1] + x3;
+      if (!isNumber(this.startVal) || !isNumber(this.endVal)) {
+        this.error = `[CountUp] startVal (${this.startVal}) or endVal (${this.endVal}) is not a number`;
+        return false;
       }
-      x1 = x3;
-    }
-    if (self.options.numerals.length) {
-      x1 = x1.replace(/[0-9]/g, function (w) {
-        return self.options.numerals[+w];
-      });
-      x2 = x2.replace(/[0-9]/g, function (w) {
-        return self.options.numerals[+w];
-      });
-    }
-    return self.options.prefix + x1 + x2 + self.options.suffix;
-  }
-  function easeOutExpo(t, b, c, d) {
-    return (c * (-Math.pow(2, (-10 * t) / d) + 1) * 1024) / 1023 + b;
-  }
-  function ensureNumber(n) {
-    return typeof n === "number" && !isNaN(n);
-  }
-  self.initialize = function () {
-    if (self.initialized) {
+      this.dec = 10 ** this.decimals;
+      this.initialized = true;
       return true;
     }
-    self.error = "";
-    self.d = typeof target === "string" ? document.getElementById(target) : target;
-    if (!self.d) {
-      self.error = "[CountUp] target is null or undefined";
-      return false;
+
+    /** 带千分位 / 小数位 / 自定义数字的格式化 */
+    format(value) {
+      const { decimal, separator, useGrouping, numerals, prefix, suffix } = this.options;
+      const [intPart, decPart] = value.toFixed(this.decimals).split('.');
+
+      const grouped = useGrouping ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : intPart;
+      const decimals = decPart === undefined ? '' : decimal + decPart;
+
+      const localize = (str) =>
+        numerals.length ? str.replace(/\d/g, (d) => numerals[Number(d)]) : str;
+
+      return prefix + localize(grouped) + localize(decimals) + suffix;
     }
-    self.startVal = Number(startVal);
-    self.endVal = Number(endVal);
-    if (ensureNumber(self.startVal) && ensureNumber(self.endVal)) {
-      self.decimals = Math.max(0, decimals || 0);
-      self.dec = Math.pow(10, self.decimals);
-      self.duration = Number(duration) * 1000 || 2000;
-      self.countDown = self.startVal > self.endVal;
-      self.frameVal = self.startVal;
-      self.initialized = true;
-      return true;
-    } else {
-      self.error = "[CountUp] startVal (" + startVal + ") or endVal (" + endVal + ") is not a number";
-      return false;
+
+    printValue(value) {
+      const result = this.format(value);
+      if (this.el.tagName === 'INPUT') this.el.value = result;
+      else if (this.el.tagName === 'text' || this.el.tagName === 'tspan') this.el.textContent = result;
+      else this.el.innerHTML = result;
     }
-  };
-  self.printValue = function (value) {
-    var result = self.options.formattingFn(value);
-    if (self.d.tagName === "INPUT") {
-      this.d.value = result;
-    } else {
-      if (self.d.tagName === "text" || self.d.tagName === "tspan") {
-        this.d.textContent = result;
+
+    count = (timestamp) => {
+      this.startTime ??= timestamp;
+      const progress = timestamp - this.startTime;
+      this.remaining = this.duration - progress;
+
+      const { easingFn, useEasing } = this.options;
+      if (useEasing) {
+        this.frameVal = this.countDown
+          ? this.startVal - easingFn(progress, 0, this.startVal - this.endVal, this.duration)
+          : easingFn(progress, this.startVal, this.endVal - this.startVal, this.duration);
       } else {
-        this.d.innerHTML = result;
+        const ratio = progress / this.duration;
+        this.frameVal = this.countDown
+          ? this.startVal - (this.startVal - this.endVal) * ratio
+          : this.startVal + (this.endVal - this.startVal) * ratio;
       }
+
+      // 插值可能冲过头，钳一下
+      this.frameVal = this.countDown
+        ? Math.max(this.frameVal, this.endVal)
+        : Math.min(this.frameVal, this.endVal);
+      this.frameVal = Math.round(this.frameVal * this.dec) / this.dec;
+
+      this.printValue(this.frameVal);
+
+      if (progress < this.duration) this.rAF = requestAnimationFrame(this.count);
+      else this.callback?.();
+    };
+
+    start(callback) {
+      if (!this.initialize()) return;
+      this.callback = callback;
+      this.rAF = requestAnimationFrame(this.count);
     }
-  };
-  self.count = function (timestamp) {
-    if (!self.startTime) {
-      self.startTime = timestamp;
-    }
-    self.timestamp = timestamp;
-    var progress = timestamp - self.startTime;
-    self.remaining = self.duration - progress;
-    if (self.options.useEasing) {
-      if (self.countDown) {
-        self.frameVal = self.startVal - self.options.easingFn(progress, 0, self.startVal - self.endVal, self.duration);
-      } else {
-        self.frameVal = self.options.easingFn(progress, self.startVal, self.endVal - self.startVal, self.duration);
+
+    pauseResume() {
+      if (!this.paused) {
+        this.paused = true;
+        cancelAnimationFrame(this.rAF);
+        return;
       }
-    } else {
-      if (self.countDown) {
-        self.frameVal = self.startVal - (self.startVal - self.endVal) * (progress / self.duration);
-      } else {
-        self.frameVal = self.startVal + (self.endVal - self.startVal) * (progress / self.duration);
+      this.paused = false;
+      this.startTime = undefined;
+      this.duration = this.remaining;
+      this.startVal = this.frameVal;
+      requestAnimationFrame(this.count);
+    }
+
+    reset() {
+      this.paused = false;
+      this.startTime = undefined;
+      this.initialized = false;
+      if (!this.initialize()) return;
+      cancelAnimationFrame(this.rAF);
+      this.frameVal = this.startVal;
+      this.printValue(this.startVal);
+    }
+
+    update(newEndVal) {
+      if (!this.initialize()) return;
+      const endVal = Number(newEndVal);
+      if (!isNumber(endVal)) {
+        this.error = `[CountUp] update() - new endVal is not a number: ${newEndVal}`;
+        return;
       }
+      this.error = '';
+      if (endVal === this.frameVal) return;
+
+      cancelAnimationFrame(this.rAF);
+      this.paused = false;
+      this.startTime = undefined;
+      this.startVal = this.frameVal;
+      this.endVal = endVal;
+      this.countDown = this.startVal > this.endVal;
+      this.rAF = requestAnimationFrame(this.count);
     }
-    if (self.countDown) {
-      self.frameVal = self.frameVal < self.endVal ? self.endVal : self.frameVal;
-    } else {
-      self.frameVal = self.frameVal > self.endVal ? self.endVal : self.frameVal;
-    }
-    self.frameVal = Math.round(self.frameVal * self.dec) / self.dec;
-    self.printValue(self.frameVal);
-    if (progress < self.duration) {
-      self.rAF = requestAnimationFrame(self.count);
-    } else {
-      if (self.callback) {
-        self.callback();
-      }
-    }
-  };
-  self.start = function (callback) {
-    if (!self.initialize()) {
-      return;
-    }
-    self.callback = callback;
-    self.rAF = requestAnimationFrame(self.count);
-  };
-  self.pauseResume = function () {
-    if (!self.paused) {
-      self.paused = true;
-      cancelAnimationFrame(self.rAF);
-    } else {
-      self.paused = false;
-      delete self.startTime;
-      self.duration = self.remaining;
-      self.startVal = self.frameVal;
-      requestAnimationFrame(self.count);
-    }
-  };
-  self.reset = function () {
-    self.paused = false;
-    delete self.startTime;
-    self.initialized = false;
-    if (self.initialize()) {
-      cancelAnimationFrame(self.rAF);
-      self.printValue(self.startVal);
-    }
-  };
-  self.update = function (newEndVal) {
-    if (!self.initialize()) {
-      return;
-    }
-    newEndVal = Number(newEndVal);
-    if (!ensureNumber(newEndVal)) {
-      self.error = "[CountUp] update() - new endVal is not a number: " + newEndVal;
-      return;
-    }
-    self.error = "";
-    if (newEndVal === self.frameVal) {
-      return;
-    }
-    cancelAnimationFrame(self.rAF);
-    self.paused = false;
-    delete self.startTime;
-    self.startVal = self.frameVal;
-    self.endVal = newEndVal;
-    self.countDown = self.startVal > self.endVal;
-    self.rAF = requestAnimationFrame(self.count);
-  };
-  if (self.initialize()) {
-    self.printValue(self.startVal);
   }
-};
+
+  window.CountUp = CountUp;
+})();

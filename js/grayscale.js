@@ -1,29 +1,19 @@
 /*
- * @Description: 网站置灰
+ * @Description: 网站特殊日子置灰
  * @Author: 5t5
  * @Time: 2023/12/7 15:37
+ *
+ * 2026-12-31 重构：不再整段覆盖 <html> 的 style 属性（会把别的内联样式一起冲掉），
+ * 只设置 filter；IE 那套 filter:gray / -ms-filter 已经没意义，去掉。
  */
+(() => {
+  // 需要置灰的日期（MMDD）
+  const SPECIAL_DAYS = new Set(['0226', '0403', '0512', '0707', '0918', '0930', '1213']);
 
-function PublicSacrificeDay() {
-  // 你想要置灰的特殊日子的日期
-  let PSFarr = ["0226", "0403", "0512", "0707", "0918", "0930", "1213"];
-  let currentDate = new Date();
-  let mm = currentDate.getMonth() + 1;
-  let dd = currentDate.getDate();
-  
-  let str = `${mm < 10 ? '0' : ''}${mm}${dd < 10 ? '0' : ''}${dd}`;
-  
-  return PSFarr.includes(str) ? 1 : 0;
-}
+  const now = new Date();
+  const key = `${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
 
-function setGrayStyle() {
-  document.getElementsByTagName("html")[0].setAttribute(
-    "style",
-    "filter: gray !important; filter: grayscale(100%); -webkit-filter: grayscale(100%); -moz-filter: grayscale(100%); -ms-filter: grayscale(100%); -o-filter: grayscale(100%);"
-  )
-}
-
-if (PublicSacrificeDay()) {
-  setGrayStyle()
-}
-
+  if (SPECIAL_DAYS.has(key)) {
+    document.documentElement.style.filter = 'grayscale(100%)';
+  }
+})();

@@ -1,51 +1,45 @@
 /*
- * @Description: 移动端修改侧边栏样式
+ * @Description: 移动端侧栏悬浮卡片（FixedCardWidget / RemoveFixedCardWidget 由页面内联 onclick 调用）
  * @Author: 5t5
  * @Time: 2024/1/28 17:28
+ *
+ * 2026-12-31 重构：修掉循环里泄漏的全局变量 i、className.indexOf 判断，统一用 classList。
  */
-// 固定卡片点击动作
-function FixedCardWidget(type,name,index){
-  // 根据id或class选择元素
-  if (type === "id"){
-    var tempcard = document.getElementById(name);
-  }
-  else{
-    var tempcard = document.getElementsByClassName(name)[index];
-  }
-  // 若元素存在
-  if (tempcard) {
-    // 首先判断是否存在fixed-card-widget类
-    if (tempcard.className.indexOf('fixed-card-widget') > -1){
-      // 存在则移除
-      RemoveFixedCardWidget();
-    }
-    else{
-      // 不存在则先初始化防止卡片叠加
-      RemoveFixedCardWidget();
-      //新建退出蒙版
-      CreateQuitBox();
-      // 再添加固定卡片样式
-      tempcard.classList.add('fixed-card-widget');
-    }
-  }
-}
-//创建一个蒙版，作为退出键使用
-function CreateQuitBox(){
-  var quitBox = `<div id="quit-box" onclick="RemoveFixedCardWidget()"></div>`
-  var asideContent = document.getElementById('aside-content');
-  asideContent.insertAdjacentHTML("beforebegin",quitBox)
-}
-// 移除卡片方法
-function RemoveFixedCardWidget(){
-  var activedItems = document.querySelectorAll('.fixed-card-widget');
-  if (activedItems) {
-    for (i = 0; i < activedItems.length; i++) {
-      activedItems[i].classList.remove('fixed-card-widget');
-    }
-  }
-  //移除退出蒙版
-  var quitBox = document.getElementById('quit-box');
-  if (quitBox) quitBox.remove();
-}
-// 常规先初始化，确保切换页面后不会有固定卡片留存
-RemoveFixedCardWidget()
+(() => {
+  const FIXED_CLASS = 'fixed-card-widget';
+  const QUIT_BOX_ID = 'quit-box';
+
+  const pick = (type, name, index) =>
+    type === 'id' ? document.getElementById(name) : document.getElementsByClassName(name)[index];
+
+  const createQuitBox = () => {
+    if (document.getElementById(QUIT_BOX_ID)) return;
+    document
+      .getElementById('aside-content')
+      ?.insertAdjacentHTML('beforebegin', '<div id="quit-box" onclick="RemoveFixedCardWidget()"></div>');
+  };
+
+  const removeFixedCardWidget = () => {
+    document.querySelectorAll(`.${FIXED_CLASS}`).forEach((el) => el.classList.remove(FIXED_CLASS));
+    document.getElementById(QUIT_BOX_ID)?.remove();
+  };
+
+  const fixedCardWidget = (type, name, index) => {
+    const card = pick(type, name, index);
+    if (!card) return;
+
+    const alreadyFixed = card.classList.contains(FIXED_CLASS);
+    // 先清掉上一个（防止卡片叠加），再决定要不要固定这一张
+    removeFixedCardWidget();
+    if (alreadyFixed) return;
+
+    createQuitBox();
+    card.classList.add(FIXED_CLASS);
+  };
+
+  window.FixedCardWidget = fixedCardWidget;
+  window.RemoveFixedCardWidget = removeFixedCardWidget;
+
+  // 切换页面后不留残影
+  removeFixedCardWidget();
+})();
