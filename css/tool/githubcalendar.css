@@ -236,8 +236,7 @@
 }
 
 /* ---------------- 骨架屏 ---------------- */
-#recent-posts .ghc-cell.is-skeleton,
-#recent-posts .ghc-stat.is-skeleton {
+#recent-posts .ghc-cell.is-skeleton {
     background: linear-gradient(90deg, var(--ghc-line) 25%, var(--ghc-l0) 50%, var(--ghc-line) 75%);
     background-size: 200% 100%;
     animation: ghc-shimmer 1.3s linear infinite;
@@ -291,7 +290,10 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 8px;
+    padding-top: 12px;
+    /* 一条贯穿整个内容宽度的细分隔线，替代之前每张卡自带左上半个框 */
+    border-top: 1px solid var(--ghc-line);
 }
 
 #recent-posts .ghc-stat {
@@ -300,16 +302,21 @@
     gap: 2px;
     min-height: 52px;
     padding: 8px 6px;
-    border-top: 1px solid var(--ghc-line);
-    border-left: 1px solid var(--ghc-line);
-    border-radius: 0 0 6px 0;
+    border-radius: 6px;
+    background: rgba(127, 127, 127, .07);
     text-align: center;
     box-sizing: border-box;
+    transition: background-color .2s;
+}
+
+#recent-posts .ghc-stat:hover {
+    background: rgba(127, 127, 127, .12);
 }
 
 #recent-posts .ghc-stat.is-skeleton {
-    border: 0;
-    border-radius: 6px;
+    background: linear-gradient(90deg, var(--ghc-line) 25%, var(--ghc-l0) 50%, var(--ghc-line) 75%);
+    background-size: 200% 100%;
+    animation: ghc-shimmer 1.3s linear infinite;
 }
 
 #recent-posts .ghc-stat-label {
@@ -380,6 +387,10 @@
     #recent-posts .ghc-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
+    }
+
+    #recent-posts .ghc-stats {
+        padding-top: 10px;
     }
 
     #recent-posts .ghc-stat {
