@@ -49,8 +49,7 @@
 /* 菜单激活色 */
 @import "tool/menuColor.css";
 
-/* GitHub 贡献日历 */
-@import "tool/githubcalendar.css";
+/* GitHub 贡献日历由插件 hexo-contribution-calendar 自带样式（/contribution-calendar/calendar.css） */
 
 #recent-posts > #pagination {
     width: 100%;
