@@ -76,473 +76,6 @@
       </tags>
   </entry>
   <entry>
-    <title>Butterfly 文章语法速查</title>
-    <url>/posts/41c40909/</url>
-    <content><![CDATA[<p>写文章时能用的写法全在这里了：普通 Markdown、Butterfly 主题自带的标签外挂、<code>hexo-butterfly-tag-plugins-plus</code> 插件的标签外挂、Hexo 原生标签、以及 front-matter 字段。下面所有示例直接复制就能用，不用再翻官网。</p>
-<p>前提说明：这些写法都是给 <strong>Butterfly 4.11.0 + tag-plugins-plus 1.0.17</strong> 这套环境写的（本站现状）。官网文档（<a href="https://butterfly.js.org/">https://butterfly.js.org/</a>）是最新版 5.x，个别新标签本站没有，以这篇为准。另外，<code>{% %}</code> 这种标签语法是 Hexo 独有的，换到其它主题上不生效甚至报错。</p>
-<h2 id="一、普通-Markdown"><a href="#一、普通-Markdown" class="headerlink" title="一、普通 Markdown"></a>一、普通 Markdown</h2><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>写法</th>
-<th>效果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>## 标题</code> / <code>### 小标题</code></td>
-<td>标题（<strong>不要用 <code>#</code> 一级标题</strong>，页面已有大标题）</td>
-</tr>
-<tr>
-<td><code>**加粗**</code> / <code>*斜体*</code> / <code>~~删除线~~</code></td>
-<td>强调</td>
-</tr>
-<tr>
-<td><code>行内代码</code>（反引号）</td>
-<td>行内代码块样式</td>
-</tr>
-<tr>
-<td>三个反引号 + 语言名</td>
-<td>代码块，带行号/复制/折叠</td>
-</tr>
-<tr>
-<td><code>&gt; 引用</code></td>
-<td>引用块</td>
-</tr>
-<tr>
-<td><code>- 项目</code> / <code>1. 项目</code></td>
-<td>无序 / 有序列表</td>
-</tr>
-<tr>
-<td>`\</td>
-<td>列 \</td>
-<td>列 \</td>
-<td>`</td>
-<td>表格</td>
-</tr>
-<tr>
-<td><code>![说明](图片地址)</code></td>
-<td>图片（外链图床 <code>s2.loli.net</code>）</td>
-</tr>
-<tr>
-<td><code>[文字](链接)</code></td>
-<td>链接</td>
-</tr>
-<tr>
-<td><code>---</code></td>
-<td>分割线</td>
-</tr>
-<tr>
-<td><code>&lt;br/&gt;</code></td>
-<td>换行（博客里最常用，尤其段落之间）</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>代码块写法：三个反引号紧跟语言名，结束再用三个反引号。下面就是一个真实的 javascript 代码块（顺便演示效果）：</p>
-<figure class="highlight javascript"><table><tr><td class="code"><pre><span class="line"><span class="keyword">const</span> a = <span class="number">1</span></span><br></pre></td></tr></table></figure>
-<p>长代码块（超过约 200px 高度）会自动出现「展开/收起」按钮，右上角有复制按钮和语言标签，不用额外写什么。</p>
-<h2 id="二、Butterfly-主题自带的标签外挂"><a href="#二、Butterfly-主题自带的标签外挂" class="headerlink" title="二、Butterfly 主题自带的标签外挂"></a>二、Butterfly 主题自带的标签外挂</h2><h3 id="2-1-note-提示块"><a href="#2-1-note-提示块" class="headerlink" title="2.1 note 提示块"></a>2.1 note 提示块</h3><p>两种写法：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note [class] [no-icon] [style] %&#125;内容&#123;% endnote %&#125;</span><br><span class="line">&#123;% note [color] [icon] [style] %&#125;内容&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>参数</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>class</td>
-<td>配色：default / primary / success / info / warning / danger</td>
-</tr>
-<tr>
-<td>color</td>
-<td>配色：red / pink / purple / orange / green / blue</td>
-</tr>
-<tr>
-<td>icon</td>
-<td>自定义图标（FontAwesome，如 <code>fas fa-bullhorn</code>），或写 <code>no-icon</code></td>
-</tr>
-<tr>
-<td>style</td>
-<td>样式：simple / modern / flat / disabled，不写用主题配置（本站 <code>note.style: simple</code>）</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>示例：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note primary modern %&#125;这是一个 primary modern 提示块&#123;% endnote %&#125;</span><br><span class="line">&#123;% note &#x27;fas fa-bullhorn&#x27; flat %&#125;带自定义图标的 flat 提示块&#123;% endnote %&#125;</span><br><span class="line">&#123;% note blue &#x27;fas fa-car-crash&#x27; simple %&#125;蓝色 + 图标&#123;% endnote %&#125;</span><br><span class="line">&#123;% note warning no-icon %&#125;不显示图标&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
-<p>嵌套时用 <code>subnote</code> 代替内层的 <code>note</code>：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note info %&#125;外层&#123;% subnote warning %&#125;内层&#123;% endnote %&#125;&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="2-2-tabs-选项卡"><a href="#2-2-tabs-选项卡" class="headerlink" title="2.2 tabs 选项卡"></a>2.2 tabs 选项卡</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tabs 选项卡名字, 2 %&#125;</span><br><span class="line">&lt;!-- tab 第一个标题 --&gt;</span><br><span class="line">内容一</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&lt;!-- tab 第二个标题 @fa-solid fa-code --&gt;</span><br><span class="line">内容二</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&#123;% endtabs %&#125;</span><br></pre></td></tr></table></figure>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>参数</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>选项卡名字</td>
-<td>必须唯一，会变成 HTML 里的 id</td>
-</tr>
-<tr>
-<td>索引</td>
-<td>可选，默认高亮第 1 个；写 2 就高亮第 2 个</td>
-</tr>
-<tr>
-<td><code>&lt;!-- tab 标题@图标 --&gt;</code></td>
-<td>标题后面用 <code>@</code> 接 FontAwesome 图标类</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>嵌套用 <code>subtabs</code>、再嵌一层用 <code>subsubtabs</code>，写法一样。</p>
-<h3 id="2-3-tag-hide-隐藏内容"><a href="#2-3-tag-hide-隐藏内容" class="headerlink" title="2.3 tag-hide 隐藏内容"></a>2.3 tag-hide 隐藏内容</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% hideInline 隐藏的文字, 按钮文字, #FF7242, #fff %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% hideBlock 按钮文字 %&#125;这里可以是任意内容，图片、代码块都行&#123;% endhideBlock %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% hideToggle 按钮文字 %&#125;点击展开的内容&#123;% endhideToggle %&#125;</span><br></pre></td></tr></table></figure>
-<p>注意：<code>hideInline</code> / <code>hideBlock</code> 的参数用英文逗号分隔，<strong>内容本身不能带英文逗号</strong>，需要的话用 <code>&amp;sbquo;</code> 代替。<code>hideToggle</code> 是折叠框样式，<code>hideBlock</code> 是点击出按钮样式。</p>
-<h3 id="2-4-btn-按钮"><a href="#2-4-btn-按钮" class="headerlink" title="2.4 btn 按钮"></a>2.4 btn 按钮</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% btn &#x27;https://butterfly.js.org/&#x27;, Butterfly, far fa-hand-point-right, larger %&#125;</span><br></pre></td></tr></table></figure>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>位置</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>链接</td>
-</tr>
-<tr>
-<td>2</td>
-<td>文字</td>
-</tr>
-<tr>
-<td>3</td>
-<td>图标（FontAwesome）</td>
-</tr>
-<tr>
-<td>4</td>
-<td>样式，可组合：颜色 blue/pink/red/purple/orange/green、<code>outline</code> 描边、<code>center</code> 居中、<code>block</code> 占满一行、<code>larger</code> 加大</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>一排按钮居中：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;btn-center&quot;</span>&gt;</span></span>&#123;% btn &#x27;https://www.baidu.com&#x27;, 百度, , larger %&#125;&#123;% btn &#x27;https://www.google.com&#x27;, Google, , outline blue larger %&#125;<span class="language-xml"><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br></pre></td></tr></table></figure>
-<h3 id="2-5-inlineImg-行内图片"><a href="#2-5-inlineImg-行内图片" class="headerlink" title="2.5 inlineImg 行内图片"></a>2.5 inlineImg 行内图片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">你看 &#123;% inlineImg https://example.com/a.png 150px %&#125;</span><br></pre></td></tr></table></figure>
-<p>参数用空格分隔（和插件 <code>inlineimage</code> 的逗号写法不同），高度可省略。</p>
-<h3 id="2-6-label-标记"><a href="#2-6-label-标记" class="headerlink" title="2.6 label 标记"></a>2.6 label 标记</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% label 先帝 %&#125;创业未半，而&#123;% label 中道崩殂 blue %&#125;。</span><br></pre></td></tr></table></figure>
-<p>颜色：default / blue / pink / red / purple / orange / green。<strong>不要放在段落开头</strong>，会导致换行出问题。</p>
-<h3 id="2-7-timeline-时间线"><a href="#2-7-timeline-时间线" class="headerlink" title="2.7 timeline 时间线"></a>2.7 timeline 时间线</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% timeline 2024, blue %&#125;</span><br><span class="line">&lt;!-- timeline 01-01 --&gt;</span><br><span class="line">这一天干了什么</span><br><span class="line">&lt;!-- endtimeline --&gt;</span><br><span class="line">&lt;!-- timeline 02-01 --&gt;</span><br><span class="line">这一天又干了什么</span><br><span class="line">&lt;!-- endtimeline --&gt;</span><br><span class="line">&#123;% endtimeline %&#125;</span><br></pre></td></tr></table></figure>
-<p>第一个参数是总标题，第二个是颜色（可省）：default / blue / pink / red / purple / orange / green。</p>
-<h3 id="2-8-gallery-相册"><a href="#2-8-gallery-相册" class="headerlink" title="2.8 gallery 相册"></a>2.8 gallery 相册</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% gallery %&#125;</span><br><span class="line">![](<span class="link">https://example.com/1.jpg</span>)</span><br><span class="line">![](<span class="link">https://example.com/2.jpg</span>)</span><br><span class="line">&#123;% endgallery %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% gallery true %&#125;</span><br><span class="line">第一批图片，点击按钮加载更多</span><br><span class="line">&#123;% endgallery %&#125;</span><br></pre></td></tr></table></figure>
-<p><code>galleryGroup</code> 是相册分组（参数用空格分隔）：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;gallery-group-main&quot;</span>&gt;</span></span></span><br><span class="line">&#123;% galleryGroup 壁纸 收藏的一些壁纸 /gallery/wallpaper https://example.com/cover.jpg %&#125;</span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br></pre></td></tr></table></figure>
-<h3 id="2-9-flink-友链卡片"><a href="#2-9-flink-友链卡片" class="headerlink" title="2.9 flink 友链卡片"></a>2.9 flink 友链卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% flink %&#125;</span><br><span class="line"><span class="bullet">-</span> class<span class="emphasis">_name: 推荐</span></span><br><span class="line"><span class="emphasis">  class_</span>desc: 一些好站</span><br><span class="line">  link<span class="emphasis">_list:</span></span><br><span class="line"><span class="emphasis">    - name: Butterfly</span></span><br><span class="line"><span class="emphasis">      link: https://butterfly.js.org/</span></span><br><span class="line"><span class="emphasis">      avatar: https://example.com/avatar.png</span></span><br><span class="line"><span class="emphasis">      descr: 主题官网</span></span><br><span class="line"><span class="emphasis">&#123;% endflink %&#125;</span></span><br></pre></td></tr></table></figure>
-<h3 id="2-10-series-系列文章"><a href="#2-10-series-系列文章" class="headerlink" title="2.10 series 系列文章"></a>2.10 series 系列文章</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% series %&#125;</span><br><span class="line">&#123;% series 系列名 %&#125;</span><br></pre></td></tr></table></figure>
-<p>同一系列的文章需要在 front-matter 里写 <code>series: 系列名</code>，<code>{% series %}</code> 会把它们列出来（本站 <code>series.enable: true</code>）。</p>
-<h3 id="2-11-mermaid-流程图"><a href="#2-11-mermaid-流程图" class="headerlink" title="2.11 mermaid 流程图"></a>2.11 mermaid 流程图</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% mermaid %&#125;</span><br><span class="line">graph TD;</span><br><span class="line">  A--&gt;B;</span><br><span class="line">  A--&gt;C;</span><br><span class="line">  B--&gt;D;</span><br><span class="line">  C--&gt;D;</span><br><span class="line">&#123;% endmermaid %&#125;</span><br></pre></td></tr></table></figure>
-<p>⚠️ 本站 <code>mermaid.enable: false</code>，现在写了也不渲染；要用得先在 <code>_config.butterfly.yml</code> 打开（需要懂 mermaid 语法）。</p>
-<h3 id="2-12-score-乐谱"><a href="#2-12-score-乐谱" class="headerlink" title="2.12 score 乐谱"></a>2.12 score 乐谱</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% score %&#125;</span><br><span class="line">X:1</span><br><span class="line">T:小星星</span><br><span class="line">K:C</span><br><span class="line">C C G G A A G2</span><br><span class="line">&#123;% endscore %&#125;</span><br></pre></td></tr></table></figure>
-<p>⚠️ 依赖 <code>abcjs.enable: true</code>，本站关闭。</p>
-<h2 id="三、tag-plugins-plus-插件的标签"><a href="#三、tag-plugins-plus-插件的标签" class="headerlink" title="三、tag-plugins-plus 插件的标签"></a>三、tag-plugins-plus 插件的标签</h2><h3 id="3-1-folding-折叠面板"><a href="#3-1-folding-折叠面板" class="headerlink" title="3.1 folding 折叠面板"></a>3.1 folding 折叠面板</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% folding 标题文字 %&#125;</span><br><span class="line">折叠起来的任意内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% folding open, 默认展开的标题 %&#125;</span><br><span class="line">内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br></pre></td></tr></table></figure>
-<p>第一个参数写 <code>open</code> 表示默认展开，第二个参数才是标题。本站最常用的标签（现有文章里用了 691 次）。</p>
-<h3 id="3-2-checkbox-radio-复选框"><a href="#3-2-checkbox-radio-复选框" class="headerlink" title="3.2 checkbox / radio 复选框"></a>3.2 checkbox / radio 复选框</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% checkbox 普通复选框 %&#125;</span><br><span class="line">&#123;% checkbox checked, 默认勾选 %&#125;</span><br><span class="line">&#123;% checkbox red checked, 红色勾选 %&#125;</span><br><span class="line">&#123;% radio 单选 %&#125;</span><br><span class="line">&#123;% radio checked, 默认选中 %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-3-btns-cell-按钮组"><a href="#3-3-btns-cell-按钮组" class="headerlink" title="3.3 btns / cell 按钮组"></a>3.3 btns / cell 按钮组</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% btns rounded grid5 %&#125;</span><br><span class="line">&#123;% cell 百度, https://www.baidu.com, %&#125;</span><br><span class="line">&#123;% cell Github, https://github.com, fab fa-github %&#125;</span><br><span class="line">&#123;% endbtns %&#125;</span><br></pre></td></tr></table></figure>
-<p><code>btns</code> 的参数是样式类（<code>rounded</code> 圆角、<code>grid5</code> 五列等，可组合）；<code>cell</code> 是 <code>文字, 链接, 图标或图片</code>。</p>
-<h3 id="3-4-tip-提示框"><a href="#3-4-tip-提示框" class="headerlink" title="3.4 tip 提示框"></a>3.4 tip 提示框</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tip info %&#125;</span><br><span class="line">提示内容，支持 markdown</span><br><span class="line">&#123;% endtip %&#125;</span><br></pre></td></tr></table></figure>
-<p>图标类：info / success / warning / error / home / bell / bolt / sync / cogs / key / ban。</p>
-<h3 id="3-5-p-span-段落与行内样式"><a href="#3-5-p-span-段落与行内样式" class="headerlink" title="3.5 p / span 段落与行内样式"></a>3.5 p / span 段落与行内样式</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% p center, 居中的一段话 %&#125;</span><br><span class="line">&#123;% span red, 红色文字 %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-6-行内小样式"><a href="#3-6-行内小样式" class="headerlink" title="3.6 行内小样式"></a>3.6 行内小样式</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% u 下划线 %&#125; &#123;% emp 着重（点） %&#125; &#123;% wavy 波浪 %&#125; &#123;% del 删除线 %&#125; &#123;% kbd Ctrl+Shift %&#125; &#123;% psw 隐藏的密码 %&#125;</span><br></pre></td></tr></table></figure>
-<p><code>psw</code> 是一种点击/悬停才显示的隐藏文字，常用于演示密码。</p>
-<h3 id="3-7-nota-bubble-注音与气泡"><a href="#3-7-nota-bubble-注音与气泡" class="headerlink" title="3.7 nota / bubble 注音与气泡"></a>3.7 nota / bubble 注音与气泡</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% nota 词汇 ,&#x27;注释内容&#x27; %&#125;</span><br><span class="line">&#123;% bubble 正文内容, 气泡备注 %&#125;</span><br><span class="line">&#123;% bubble 正文内容, 气泡备注, #71a4e3 %&#125;</span><br></pre></td></tr></table></figure>
-<p><code>bubble</code> 第三个参数是气泡背景色，可省。</p>
-<h3 id="3-8-referto-referfrom-参考文献"><a href="#3-8-referto-referfrom-参考文献" class="headerlink" title="3.8 referto / referfrom 参考文献"></a>3.8 referto / referfrom 参考文献</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% referto &#x27;1&#x27;, &#x27;某篇论文&#x27; %&#125;</span><br><span class="line">&#123;% referfrom &#x27;1&#x27;, &#x27;某篇论文&#x27;, &#x27;https://example.com&#x27; %&#125;</span><br></pre></td></tr></table></figure>
-<p>正文里用 <code>referto</code> 打上标，文末用 <code>referfrom</code> 列出来源。</p>
-<h3 id="3-9-progress-进度条"><a href="#3-9-progress-进度条" class="headerlink" title="3.9 progress 进度条"></a>3.9 progress 进度条</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% progress 80, success, 完成 80% %&#125;</span><br></pre></td></tr></table></figure>
-<p>参数：宽度百分比、颜色（success / info / warning / danger）、文字。</p>
-<h3 id="3-10-image-inlineimage-图片"><a href="#3-10-image-inlineimage-图片" class="headerlink" title="3.10 image / inlineimage 图片"></a>3.10 image / inlineimage 图片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% image https://example.com/a.png, alt=说明文字, width=400px %&#125;</span><br><span class="line">&#123;% inlineimage https://example.com/a.png, height=22px %&#125;</span><br></pre></td></tr></table></figure>
-<p><code>image</code> 会套一个框并带图注；<code>inlineimage</code> 是行内小图。</p>
-<h3 id="3-11-icon-图标（iconfont）"><a href="#3-11-icon-图标（iconfont）" class="headerlink" title="3.11 icon 图标（iconfont）"></a>3.11 icon 图标（iconfont）</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% icon icon-home, 2 %&#125;</span><br></pre></td></tr></table></figure>
-<p>第一个参数是 iconfont 的 symbol id，第二个是宽高（em）。本站注入的 iconfont 是账号自己的项目，可用 id 要在图标库里查。</p>
-<h3 id="3-12-bdage-徽章"><a href="#3-12-bdage-徽章" class="headerlink" title="3.12 bdage 徽章"></a>3.12 bdage 徽章</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% bdage 右文字, 左文字, logo||颜色, 链接, title||option %&#125;</span><br></pre></td></tr></table></figure>
-<p>实际例子：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% bdage &quot;npm&quot; &quot;0.1.17&quot;, &quot;npm&quot;||&quot;orange&quot;, &quot;https://www.npmjs.com/package/hexo-butterfly-tag-plugins-plus&quot; %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-13-ghcard-GitHub-卡片"><a href="#3-13-ghcard-GitHub-卡片" class="headerlink" title="3.13 ghcard GitHub 卡片"></a>3.13 ghcard GitHub 卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% ghcard 用户名 %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库 %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库, theme=onedark %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库/tree/分支/目录 %&#125;</span><br></pre></td></tr></table></figure>
-<p>⚠️ 卡片数据来自 <code>github-readme-stats.vercel.app</code>，<strong>仓库必须真实存在且公开</strong>，否则卡片是 404 图。</p>
-<h3 id="3-14-link-linkgroup-链接卡片"><a href="#3-14-link-linkgroup-链接卡片" class="headerlink" title="3.14 link / linkgroup 链接卡片"></a>3.14 link / linkgroup 链接卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% link 标题, https://example.com %&#125;</span><br><span class="line">&#123;% link 标题, https://example.com, https://example.com/logo.png %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% linkgroup %&#125;</span><br><span class="line">&#123;% link 标题一, https://example.com %&#125;</span><br><span class="line">&#123;% link 标题二, https://example.com %&#125;</span><br><span class="line">&#123;% endlinkgroup %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-15-site-sitegroup-网站卡片"><a href="#3-15-site-sitegroup-网站卡片" class="headerlink" title="3.15 site / sitegroup 网站卡片"></a>3.15 site / sitegroup 网站卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% site 网站名, url=https://example.com, screenshot=https://example.com/s.png, avatar=https://example.com/a.png, description=一句话描述 %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% sitegroup %&#125;</span><br><span class="line">&#123;% site 网站名, url=..., screenshot=..., avatar=..., description=... %&#125;</span><br><span class="line">&#123;% endsitegroup %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-16-audio-video-videos-音视频"><a href="#3-16-audio-video-videos-音视频" class="headerlink" title="3.16 audio / video / videos 音视频"></a>3.16 audio / video / videos 音视频</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% audio https://example.com/a.mp3 %&#125;</span><br><span class="line">&#123;% video https://example.com/a.mp4 %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% videos 描述样式, 2 %&#125;</span><br><span class="line">&#123;% video https://example.com/1.mp4 %&#125;</span><br><span class="line">&#123;% video https://example.com/2.mp4 %&#125;</span><br><span class="line">&#123;% endvideos %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-17-poem-诗歌"><a href="#3-17-poem-诗歌" class="headerlink" title="3.17 poem 诗歌"></a>3.17 poem 诗歌</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% poem 静夜思, 李白 %&#125;</span><br><span class="line">床前明月光</span><br><span class="line">疑是地上霜</span><br><span class="line">&#123;% endpoem %&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="3-18-carousel-旋转相册"><a href="#3-18-carousel-旋转相册" class="headerlink" title="3.18 carousel 旋转相册"></a>3.18 carousel 旋转相册</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% carousel 相册id, 相册名称 %&#125;</span><br><span class="line">![](<span class="link">https://example.com/1.jpg</span>)</span><br><span class="line">![](<span class="link">https://example.com/2.jpg</span>)</span><br><span class="line">&#123;% endcarousel %&#125;</span><br></pre></td></tr></table></figure>
-<p>依赖 <code>CDN.carousel</code>（本站已配置），可鼠标拖动旋转。</p>
-<h3 id="3-19-issues-动态列表"><a href="#3-19-issues-动态列表" class="headerlink" title="3.19 issues 动态列表"></a>3.19 issues 动态列表</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% issues sites | api=https://api.github.com/repos/xxx/issues | group=key:a,b %&#125;</span><br></pre></td></tr></table></figure>
-<p>⚠️ 本站 <code>tag_plugins.issues: false</code>，未开启。</p>
-<h2 id="四、Hexo-原生标签与其它插件"><a href="#四、Hexo-原生标签与其它插件" class="headerlink" title="四、Hexo 原生标签与其它插件"></a>四、Hexo 原生标签与其它插件</h2><h3 id="4-1-raw-原样输出"><a href="#4-1-raw-原样输出" class="headerlink" title="4.1 raw 原样输出"></a>4.1 raw 原样输出</h3><p>写文章要展示 <code>{% %}</code> 本身时（不想被当成标签渲染），用 raw 包起来：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% raw %&#125;&#123;% note info %&#125;这段不会被渲染&#123;% endnote %&#125;&#123;% endraw %&#125;</span><br></pre></td></tr></table></figure>
-<p>实际经验：把标签写进代码块（三个反引号）里就已经不会渲染了，一般用不到 raw；只有当标签不在代码块里、又想原样输出时才用。</p>
-<h3 id="4-2-pdf-嵌入-PDF（hexo-pdf-插件）"><a href="#4-2-pdf-嵌入-PDF（hexo-pdf-插件）" class="headerlink" title="4.2 pdf 嵌入 PDF（hexo-pdf 插件）"></a>4.2 pdf 嵌入 PDF（hexo-pdf 插件）</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% pdf https://example.com/a.pdf %&#125;</span><br><span class="line">&#123;% pdf 文件名.pdf %&#125;</span><br></pre></td></tr></table></figure>
-<p>线上文件直接用链接；本地文件要放在文章同名文件夹里（本站 <code>post_asset_folder: false</code>，本地文件这条路没走通）。</p>
-<h3 id="4-3-站内链接"><a href="#4-3-站内链接" class="headerlink" title="4.3 站内链接"></a>4.3 站内链接</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">[<span class="string">文章标题</span>](<span class="link">https://wutiaowu5t5.github.io/posts/abbrlink/</span>)</span><br><span class="line">&#123;% post<span class="emphasis">_link 文件名 %&#125;</span></span><br><span class="line"><span class="emphasis">&#123;% post_</span>link 文件名, 显示的文字 %&#125;</span><br></pre></td></tr></table></figure>
-<p>站内链接建议直接写完整 URL（<code>/posts/&lt;abbrlink&gt;/</code>），或者用 <code>post_link</code> 自动按文件名生成，避免手写出错。</p>
-<h3 id="4-4-代码块标签"><a href="#4-4-代码块标签" class="headerlink" title="4.4 代码块标签"></a>4.4 代码块标签</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% codeblock 标题 lang:javascript %&#125;</span><br><span class="line">代码</span><br><span class="line">&#123;% endcodeblock %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% include<span class="emphasis">_code 标题 文件路径 %&#125;</span></span><br></pre></td></tr></table></figure>
-<p>一般直接用反引号代码块就行，这两个是 Hexo 原生的老写法。</p>
-<h3 id="4-5-iframe-blockquote-等"><a href="#4-5-iframe-blockquote-等" class="headerlink" title="4.5 iframe / blockquote 等"></a>4.5 iframe / blockquote 等</h3><p>Hexo 还自带 <code>{% iframe url width height %}</code>、<code>{% blockquote %}</code>、<code>{% img %}</code>、<code>{% url_for %}</code> 等，用得少，需要时再查 Hexo 文档（<a href="https://hexo.io/docs/tag-plugins">https://hexo.io/docs/tag-plugins</a>）。</p>
-<h2 id="五、front-matter-字段速查（本站模板-全部字段含义）"><a href="#五、front-matter-字段速查（本站模板-全部字段含义）" class="headerlink" title="五、front-matter 字段速查（本站模板 + 全部字段含义）"></a>五、front-matter 字段速查（本站模板 + 全部字段含义）</h2><p>每篇文章开头的 <code>--- ... ---</code> 这一段叫 front-matter，用 YAML 写。下面这份是本站 54 篇文章统一用的模板（字段一个不少），照着复制即可：</p>
-<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span> <span class="string">文章标题</span></span><br><span class="line"><span class="attr">tags:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Butterfly</span></span><br><span class="line"><span class="attr">categories:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">web</span></span><br><span class="line"><span class="attr">abbrlink:</span></span><br><span class="line"><span class="attr">cover:</span></span><br><span class="line"><span class="attr">date:</span> <span class="number">2026-12-30 16:10:00</span></span><br><span class="line"><span class="attr">updated:</span> <span class="number">2026-12-30 16:10:00</span></span><br><span class="line"><span class="attr">keywords:</span></span><br><span class="line"><span class="attr">description:</span></span><br><span class="line"><span class="attr">top_img:</span></span><br><span class="line"><span class="attr">comments:</span></span><br><span class="line"><span class="attr">toc:</span></span><br><span class="line"><span class="attr">toc_number:</span></span><br><span class="line"><span class="attr">toc_style_simple:</span></span><br><span class="line"><span class="attr">copyright:</span></span><br><span class="line"><span class="attr">copyright_author:</span></span><br><span class="line"><span class="attr">copyright_author_href:</span></span><br><span class="line"><span class="attr">copyright_url:</span></span><br><span class="line"><span class="attr">copyright_info:</span></span><br><span class="line"><span class="attr">mathjax:</span></span><br><span class="line"><span class="attr">katex:</span></span><br><span class="line"><span class="attr">aplayer:</span></span><br><span class="line"><span class="attr">highlight_shrink:</span></span><br><span class="line"><span class="attr">aside:</span></span><br><span class="line"><span class="attr">abcjs:</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
-<h3 id="5-1-各字段什么意思"><a href="#5-1-各字段什么意思" class="headerlink" title="5.1 各字段什么意思"></a>5.1 各字段什么意思</h3><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>字段</th>
-<th>必填</th>
-<th>值 / 取值</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>title</code></td>
-<td>✅</td>
-<td>字符串</td>
-<td>文章标题。<strong>缺了会报 <code>No title found</code>，链接会变成 <code>/posts/0/</code></strong></td>
-</tr>
-<tr>
-<td><code>tags</code></td>
-<td>✅</td>
-<td>列表（每行 <code>- 值</code>）</td>
-<td>标签，首页/标签页按它归档。现有词表：Butterfly / 面试 / 项目开发 / 工程化；<strong>新标签要和 hello 确认</strong></td>
-</tr>
-<tr>
-<td><code>categories</code></td>
-<td>✅</td>
-<td>列表（每行 <code>- 值</code>）</td>
-<td>分类。现有词表：魔改 / web / 建站</td>
-</tr>
-<tr>
-<td><code>abbrlink</code></td>
-<td>✅</td>
-<td>8 位十六进制字符串</td>
-<td>短链接，文章 URL 就是 <code>/posts/&lt;abbrlink&gt;/</code>。<strong>留空即可，<code>hexo-abbrlink</code> 会按标题自动算并写回</strong>；不要手写 <code>&#39;0&#39;</code> 或重复值，也不要改已发布的 abbrlink（链接会变）</td>
-</tr>
-<tr>
-<td><code>cover</code></td>
-<td></td>
-<td>URL</td>
-<td>首页卡片/文章顶部的封面图，走外链（<code>s2.loli.net</code>）；留空用主题默认封面 <code>cover.default_cover</code></td>
-</tr>
-<tr>
-<td><code>date</code></td>
-<td>✅</td>
-<td><code>YYYY-MM-DD HH:mm:ss</code></td>
-<td>发布时间。首页排序按它倒序</td>
-</tr>
-<tr>
-<td><code>updated</code></td>
-<td>✅</td>
-<td><code>YYYY-MM-DD HH:mm:ss</code></td>
-<td>更新时间。<code>_config.yml</code> 里 <code>updated_option: mtime</code>，文件改过之后 Hexo 会按文件修改时间覆盖它</td>
-</tr>
-<tr>
-<td><code>keywords</code></td>
-<td></td>
-<td>字符串</td>
-<td>页面 meta 的 keywords（SEO 用），留空即可</td>
-</tr>
-<tr>
-<td><code>description</code></td>
-<td></td>
-<td>字符串</td>
-<td>页面 meta 的 description（SEO 和分享卡片用），留空即可</td>
-</tr>
-<tr>
-<td><code>top_img</code></td>
-<td></td>
-<td>URL</td>
-<td>文章页顶部大图；不填用主题的 <code>default_top_img</code>（<code>_config.butterfly.yml</code> 里那张大图）</td>
-</tr>
-<tr>
-<td><code>comments</code></td>
-<td></td>
-<td>true / false</td>
-<td>是否显示评论区；留空跟随主题配置（当前 Gitalk 开着）</td>
-</tr>
-<tr>
-<td><code>toc</code></td>
-<td></td>
-<td>true / false</td>
-<td>是否显示目录；留空跟随主题配置（当前文章页开目录）</td>
-</tr>
-<tr>
-<td><code>toc_number</code></td>
-<td></td>
-<td>true / false</td>
-<td>目录是否带编号；留空跟随主题配置（当前带编号）</td>
-</tr>
-<tr>
-<td><code>toc_style_simple</code></td>
-<td></td>
-<td>true / false</td>
-<td>目录是否用简洁样式；留空跟随主题配置（当前否）</td>
-</tr>
-<tr>
-<td><code>copyright</code></td>
-<td></td>
-<td>true / false</td>
-<td>是否显示版权声明块；留空跟随主题配置（当前显示，CC BY-NC-SA 4.0）</td>
-</tr>
-<tr>
-<td><code>copyright_author</code></td>
-<td></td>
-<td>字符串</td>
-<td>版权声明里的作者名；留空用站点作者</td>
-</tr>
-<tr>
-<td><code>copyright_author_href</code></td>
-<td></td>
-<td>URL</td>
-<td>作者名的链接；留空无链接</td>
-</tr>
-<tr>
-<td><code>copyright_url</code></td>
-<td></td>
-<td>URL</td>
-<td>版权声明里「本文链接」的地址；留空用当前文章链接</td>
-</tr>
-<tr>
-<td><code>copyright_info</code></td>
-<td></td>
-<td>字符串</td>
-<td>版权声明的补充说明文字；留空不显示</td>
-</tr>
-<tr>
-<td><code>mathjax</code></td>
-<td></td>
-<td>true / false</td>
-<td>本文是否加载 MathJax 公式渲染（本站 <code>mathjax.enable: false</code>，写 true 也要先开全局开关）</td>
-</tr>
-<tr>
-<td><code>katex</code></td>
-<td></td>
-<td>true / false</td>
-<td>本文是否加载 KaTeX（同上，本站全局关着）</td>
-</tr>
-<tr>
-<td><code>aplayer</code></td>
-<td></td>
-<td>URL 字符串</td>
-<td>本文顶部挂一个 APlayer 音乐播放器（写音乐链接）；留空不挂</td>
-</tr>
-<tr>
-<td><code>highlight_shrink</code></td>
-<td></td>
-<td>true / false</td>
-<td>本文代码块默认是否折叠；<code>true</code> 折叠、<code>false</code> 展开；留空跟随主题（当前 <code>false</code> 展开）</td>
-</tr>
-<tr>
-<td><code>aside</code></td>
-<td></td>
-<td>true / false</td>
-<td>是否显示侧边栏；<code>false</code> 隐藏侧边栏（宽屏阅读）；留空显示</td>
-</tr>
-<tr>
-<td><code>abcjs</code></td>
-<td></td>
-<td>true / false</td>
-<td>是否加载 abcjs 乐谱渲染（本站全局关着）</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="5-2-模板里没写、但能用的特殊字段"><a href="#5-2-模板里没写、但能用的特殊字段" class="headerlink" title="5.2 模板里没写、但能用的特殊字段"></a>5.2 模板里没写、但能用的特殊字段</h3><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>字段</th>
-<th>值</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sticky</code></td>
-<td>数字</td>
-<td><strong>首页置顶权重</strong>，数字越大越靠前。当前有 2 篇带它：<code>项目开发难点汇总</code>(20)、<code>魔改全记录</code>(11)（<code>面经汇总</code> 的置顶 2026-12-30 已取消） —— 会在首页最前面显示，并且卡片上有图钉图标</td>
-</tr>
-<tr>
-<td><code>top</code></td>
-<td>true / 数字</td>
-<td>另一个置顶字段（排序时先按 <code>top</code> 再按 <code>sticky</code>），本站目前没用</td>
-</tr>
-<tr>
-<td><code>hide</code></td>
-<td>true / false</td>
-<td><strong>是否在首页隐藏</strong>。由插件 <code>hexo-generator-index-custom</code> 读取：<code>hide: true</code> 的文章不会出现在首页列表（但归档、标签、分类页还在，直接访问 URL 也能看）。2026-12-30 之前有 41 篇写着 <code>true</code> 被首页过滤，已经全部改成 <code>false</code> —— 现在 54 篇都在首页。<strong>字段保留着，以后想隐藏某篇改回 <code>true</code> 就行，不要删掉这个字段</strong></td>
-</tr>
-<tr>
-<td><code>password</code></td>
-<td>字符串</td>
-<td>文章密码（<code>hexo-blog-encrypt</code>），带它文章会被加密，需要输入密码才显示正文</td>
-</tr>
-<tr>
-<td><code>abstract</code></td>
-<td>字符串</td>
-<td>加密文章的预览提示（显示在密码框上方）</td>
-</tr>
-<tr>
-<td><code>message</code></td>
-<td>字符串</td>
-<td>加密文章密码框的提示语</td>
-</tr>
-<tr>
-<td><code>series</code></td>
-<td>字符串</td>
-<td>系列名。同一系列的文章写同一个值，配 <code>{% series %}</code> 会自动列出同系列文章（本站 <code>series.enable: true</code>，目前没文章用）</td>
-</tr>
-<tr>
-<td><code>published</code></td>
-<td>true / false</td>
-<td>是否发布。写 <code>false</code> 相当于草稿，不生成页面</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="5-3-说明"><a href="#5-3-说明" class="headerlink" title="5.3 说明"></a>5.3 说明</h3><ul>
-<li>空着的字段写 <code>字段名:</code> 就行（值为空），本站所有文章都保留着全部字段，别删。</li>
-<li>字符串带冒号、<code>#</code> 等特殊字符时要用引号包起来，比如 <code>cover: &#39;https://...&#39;</code>。</li>
-<li>模板里那 24 个字段是主题的「全字段模板」，并非每个都会生效（<code>keywords</code>、<code>description</code>、<code>top_img</code> 这些多半留空）。</li>
-<li>改了 front-matter 要重新 <code>hexo generate</code>（或本地 server 会自动重编译）才生效。</li>
-</ul>
-<h2 id="六、组合写法示例（实际最常用的两种）"><a href="#六、组合写法示例（实际最常用的两种）" class="headerlink" title="六、组合写法示例（实际最常用的两种）"></a>六、组合写法示例（实际最常用的两种）</h2><p>选项卡里套折叠，每格一段配置：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tabs 例子, 1 %&#125;</span><br><span class="line">&lt;!-- tab 通用配置 --&gt;</span><br><span class="line">&#123;% folding 展开看配置 %&#125;</span><br><span class="line">note:</span><br><span class="line">  style: simple</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&lt;!-- tab 语法 --&gt;</span><br><span class="line">&#123;% folding open, 写法 %&#125;</span><br><span class="line">内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&#123;% endtabs %&#125;</span><br></pre></td></tr></table></figure>
-<p>（真实写的时候，<code>&#123;% folding %&#125;</code> 里面可以再放代码块，不冲突。）</p>
-<p>文章结尾放个提示块收尾：</p>
-<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note info flat %&#125;</span><br><span class="line">本文写于 2026 年，主题版本 Butterfly 4.11.0。</span><br><span class="line">&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
-<h2 id="七、几个坑"><a href="#七、几个坑" class="headerlink" title="七、几个坑"></a>七、几个坑</h2><ol>
-<li>标题只用 <code>##</code> 起步，不要 <code>#</code>；标题里不加 emoji（站内旧稿有，新文章别学）。</li>
-<li>标签语法 <code>{% %}</code> 只在代码块或 <code>{% raw %}{% endraw %}</code> 里才会原样显示，直接写在正文里会被当成标签执行。</li>
-<li>参数之间：<code>note</code> / <code>btn</code> / <code>label</code> 用空格，<code>hideInline</code> / <code>hideBlock</code> / <code>folding</code> / <code>tabs</code> 用逗号（见各节示例），<code>inlineImg</code> 用空格、<code>inlineimage</code> 用逗号，别混。</li>
-<li><code>{% raw %}{% ghcard %}{% endraw %}</code> 依赖真实仓库，仓库删了卡片就 404（本站 2026-12-30 清理过一批）。</li>
-<li><code>mermaid</code>、<code>score</code>、<code>issues</code> 本站没开开关，写了不生效。</li>
-<li>图片一律外链，不启用本地资源文件夹。</li>
-</ol>
-<hr>
-<p>本文会随主题/插件变化更新；写文章前不确定的写法，直接回来查，或者看官网文档（<a href="https://butterfly.js.org/posts/ceeb73f/">https://butterfly.js.org/posts/ceeb73f/</a>）。</p>
-]]></content>
-      <categories>
-        <category>建站</category>
-      </categories>
-      <tags>
-        <tag>Butterfly</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>Git提交规范记录</title>
     <url>/posts/a70ec0c6/</url>
     <content><![CDATA[<div class="note info flat"><p>本系列总目录：<a href="/posts/89f1308e/">项目开发难点汇总</a> ｜ 本文关键词：Conventional Commits、type/scope/subject、Commitizen、validate-commit-msg、conventional-changelog</p>
@@ -1478,6 +1011,473 @@
       </categories>
       <tags>
         <tag>面试</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Butterfly 文章语法速查</title>
+    <url>/posts/41c40909/</url>
+    <content><![CDATA[<p>写文章时能用的写法全在这里了：普通 Markdown、Butterfly 主题自带的标签外挂、<code>hexo-butterfly-tag-plugins-plus</code> 插件的标签外挂、Hexo 原生标签、以及 front-matter 字段。下面所有示例直接复制就能用，不用再翻官网。</p>
+<p>前提说明：这些写法都是给 <strong>Butterfly 4.11.0 + tag-plugins-plus 1.0.17</strong> 这套环境写的（本站现状）。官网文档（<a href="https://butterfly.js.org/">https://butterfly.js.org/</a>）是最新版 5.x，个别新标签本站没有，以这篇为准。另外，<code>{% %}</code> 这种标签语法是 Hexo 独有的，换到其它主题上不生效甚至报错。</p>
+<h2 id="一、普通-Markdown"><a href="#一、普通-Markdown" class="headerlink" title="一、普通 Markdown"></a>一、普通 Markdown</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>## 标题</code> / <code>### 小标题</code></td>
+<td>标题（<strong>不要用 <code>#</code> 一级标题</strong>，页面已有大标题）</td>
+</tr>
+<tr>
+<td><code>**加粗**</code> / <code>*斜体*</code> / <code>~~删除线~~</code></td>
+<td>强调</td>
+</tr>
+<tr>
+<td><code>行内代码</code>（反引号）</td>
+<td>行内代码块样式</td>
+</tr>
+<tr>
+<td>三个反引号 + 语言名</td>
+<td>代码块，带行号/复制/折叠</td>
+</tr>
+<tr>
+<td><code>&gt; 引用</code></td>
+<td>引用块</td>
+</tr>
+<tr>
+<td><code>- 项目</code> / <code>1. 项目</code></td>
+<td>无序 / 有序列表</td>
+</tr>
+<tr>
+<td>`\</td>
+<td>列 \</td>
+<td>列 \</td>
+<td>`</td>
+<td>表格</td>
+</tr>
+<tr>
+<td><code>![说明](图片地址)</code></td>
+<td>图片（外链图床 <code>s2.loli.net</code>）</td>
+</tr>
+<tr>
+<td><code>[文字](链接)</code></td>
+<td>链接</td>
+</tr>
+<tr>
+<td><code>---</code></td>
+<td>分割线</td>
+</tr>
+<tr>
+<td><code>&lt;br/&gt;</code></td>
+<td>换行（博客里最常用，尤其段落之间）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>代码块写法：三个反引号紧跟语言名，结束再用三个反引号。下面就是一个真实的 javascript 代码块（顺便演示效果）：</p>
+<figure class="highlight javascript"><table><tr><td class="code"><pre><span class="line"><span class="keyword">const</span> a = <span class="number">1</span></span><br></pre></td></tr></table></figure>
+<p>长代码块（超过约 200px 高度）会自动出现「展开/收起」按钮，右上角有复制按钮和语言标签，不用额外写什么。</p>
+<h2 id="二、Butterfly-主题自带的标签外挂"><a href="#二、Butterfly-主题自带的标签外挂" class="headerlink" title="二、Butterfly 主题自带的标签外挂"></a>二、Butterfly 主题自带的标签外挂</h2><h3 id="2-1-note-提示块"><a href="#2-1-note-提示块" class="headerlink" title="2.1 note 提示块"></a>2.1 note 提示块</h3><p>两种写法：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note [class] [no-icon] [style] %&#125;内容&#123;% endnote %&#125;</span><br><span class="line">&#123;% note [color] [icon] [style] %&#125;内容&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>class</td>
+<td>配色：default / primary / success / info / warning / danger</td>
+</tr>
+<tr>
+<td>color</td>
+<td>配色：red / pink / purple / orange / green / blue</td>
+</tr>
+<tr>
+<td>icon</td>
+<td>自定义图标（FontAwesome，如 <code>fas fa-bullhorn</code>），或写 <code>no-icon</code></td>
+</tr>
+<tr>
+<td>style</td>
+<td>样式：simple / modern / flat / disabled，不写用主题配置（本站 <code>note.style: simple</code>）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>示例：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note primary modern %&#125;这是一个 primary modern 提示块&#123;% endnote %&#125;</span><br><span class="line">&#123;% note &#x27;fas fa-bullhorn&#x27; flat %&#125;带自定义图标的 flat 提示块&#123;% endnote %&#125;</span><br><span class="line">&#123;% note blue &#x27;fas fa-car-crash&#x27; simple %&#125;蓝色 + 图标&#123;% endnote %&#125;</span><br><span class="line">&#123;% note warning no-icon %&#125;不显示图标&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
+<p>嵌套时用 <code>subnote</code> 代替内层的 <code>note</code>：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note info %&#125;外层&#123;% subnote warning %&#125;内层&#123;% endnote %&#125;&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="2-2-tabs-选项卡"><a href="#2-2-tabs-选项卡" class="headerlink" title="2.2 tabs 选项卡"></a>2.2 tabs 选项卡</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tabs 选项卡名字, 2 %&#125;</span><br><span class="line">&lt;!-- tab 第一个标题 --&gt;</span><br><span class="line">内容一</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&lt;!-- tab 第二个标题 @fa-solid fa-code --&gt;</span><br><span class="line">内容二</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&#123;% endtabs %&#125;</span><br></pre></td></tr></table></figure>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>选项卡名字</td>
+<td>必须唯一，会变成 HTML 里的 id</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>可选，默认高亮第 1 个；写 2 就高亮第 2 个</td>
+</tr>
+<tr>
+<td><code>&lt;!-- tab 标题@图标 --&gt;</code></td>
+<td>标题后面用 <code>@</code> 接 FontAwesome 图标类</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>嵌套用 <code>subtabs</code>、再嵌一层用 <code>subsubtabs</code>，写法一样。</p>
+<h3 id="2-3-tag-hide-隐藏内容"><a href="#2-3-tag-hide-隐藏内容" class="headerlink" title="2.3 tag-hide 隐藏内容"></a>2.3 tag-hide 隐藏内容</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% hideInline 隐藏的文字, 按钮文字, #FF7242, #fff %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% hideBlock 按钮文字 %&#125;这里可以是任意内容，图片、代码块都行&#123;% endhideBlock %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% hideToggle 按钮文字 %&#125;点击展开的内容&#123;% endhideToggle %&#125;</span><br></pre></td></tr></table></figure>
+<p>注意：<code>hideInline</code> / <code>hideBlock</code> 的参数用英文逗号分隔，<strong>内容本身不能带英文逗号</strong>，需要的话用 <code>&amp;sbquo;</code> 代替。<code>hideToggle</code> 是折叠框样式，<code>hideBlock</code> 是点击出按钮样式。</p>
+<h3 id="2-4-btn-按钮"><a href="#2-4-btn-按钮" class="headerlink" title="2.4 btn 按钮"></a>2.4 btn 按钮</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% btn &#x27;https://butterfly.js.org/&#x27;, Butterfly, far fa-hand-point-right, larger %&#125;</span><br></pre></td></tr></table></figure>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>链接</td>
+</tr>
+<tr>
+<td>2</td>
+<td>文字</td>
+</tr>
+<tr>
+<td>3</td>
+<td>图标（FontAwesome）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>样式，可组合：颜色 blue/pink/red/purple/orange/green、<code>outline</code> 描边、<code>center</code> 居中、<code>block</code> 占满一行、<code>larger</code> 加大</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>一排按钮居中：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;btn-center&quot;</span>&gt;</span></span>&#123;% btn &#x27;https://www.baidu.com&#x27;, 百度, , larger %&#125;&#123;% btn &#x27;https://www.google.com&#x27;, Google, , outline blue larger %&#125;<span class="language-xml"><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br></pre></td></tr></table></figure>
+<h3 id="2-5-inlineImg-行内图片"><a href="#2-5-inlineImg-行内图片" class="headerlink" title="2.5 inlineImg 行内图片"></a>2.5 inlineImg 行内图片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">你看 &#123;% inlineImg https://example.com/a.png 150px %&#125;</span><br></pre></td></tr></table></figure>
+<p>参数用空格分隔（和插件 <code>inlineimage</code> 的逗号写法不同），高度可省略。</p>
+<h3 id="2-6-label-标记"><a href="#2-6-label-标记" class="headerlink" title="2.6 label 标记"></a>2.6 label 标记</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% label 先帝 %&#125;创业未半，而&#123;% label 中道崩殂 blue %&#125;。</span><br></pre></td></tr></table></figure>
+<p>颜色：default / blue / pink / red / purple / orange / green。<strong>不要放在段落开头</strong>，会导致换行出问题。</p>
+<h3 id="2-7-timeline-时间线"><a href="#2-7-timeline-时间线" class="headerlink" title="2.7 timeline 时间线"></a>2.7 timeline 时间线</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% timeline 2024, blue %&#125;</span><br><span class="line">&lt;!-- timeline 01-01 --&gt;</span><br><span class="line">这一天干了什么</span><br><span class="line">&lt;!-- endtimeline --&gt;</span><br><span class="line">&lt;!-- timeline 02-01 --&gt;</span><br><span class="line">这一天又干了什么</span><br><span class="line">&lt;!-- endtimeline --&gt;</span><br><span class="line">&#123;% endtimeline %&#125;</span><br></pre></td></tr></table></figure>
+<p>第一个参数是总标题，第二个是颜色（可省）：default / blue / pink / red / purple / orange / green。</p>
+<h3 id="2-8-gallery-相册"><a href="#2-8-gallery-相册" class="headerlink" title="2.8 gallery 相册"></a>2.8 gallery 相册</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% gallery %&#125;</span><br><span class="line">![](<span class="link">https://example.com/1.jpg</span>)</span><br><span class="line">![](<span class="link">https://example.com/2.jpg</span>)</span><br><span class="line">&#123;% endgallery %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% gallery true %&#125;</span><br><span class="line">第一批图片，点击按钮加载更多</span><br><span class="line">&#123;% endgallery %&#125;</span><br></pre></td></tr></table></figure>
+<p><code>galleryGroup</code> 是相册分组（参数用空格分隔）：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;gallery-group-main&quot;</span>&gt;</span></span></span><br><span class="line">&#123;% galleryGroup 壁纸 收藏的一些壁纸 /gallery/wallpaper https://example.com/cover.jpg %&#125;</span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br></pre></td></tr></table></figure>
+<h3 id="2-9-flink-友链卡片"><a href="#2-9-flink-友链卡片" class="headerlink" title="2.9 flink 友链卡片"></a>2.9 flink 友链卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% flink %&#125;</span><br><span class="line"><span class="bullet">-</span> class<span class="emphasis">_name: 推荐</span></span><br><span class="line"><span class="emphasis">  class_</span>desc: 一些好站</span><br><span class="line">  link<span class="emphasis">_list:</span></span><br><span class="line"><span class="emphasis">    - name: Butterfly</span></span><br><span class="line"><span class="emphasis">      link: https://butterfly.js.org/</span></span><br><span class="line"><span class="emphasis">      avatar: https://example.com/avatar.png</span></span><br><span class="line"><span class="emphasis">      descr: 主题官网</span></span><br><span class="line"><span class="emphasis">&#123;% endflink %&#125;</span></span><br></pre></td></tr></table></figure>
+<h3 id="2-10-series-系列文章"><a href="#2-10-series-系列文章" class="headerlink" title="2.10 series 系列文章"></a>2.10 series 系列文章</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% series %&#125;</span><br><span class="line">&#123;% series 系列名 %&#125;</span><br></pre></td></tr></table></figure>
+<p>同一系列的文章需要在 front-matter 里写 <code>series: 系列名</code>，<code>{% series %}</code> 会把它们列出来（本站 <code>series.enable: true</code>）。</p>
+<h3 id="2-11-mermaid-流程图"><a href="#2-11-mermaid-流程图" class="headerlink" title="2.11 mermaid 流程图"></a>2.11 mermaid 流程图</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% mermaid %&#125;</span><br><span class="line">graph TD;</span><br><span class="line">  A--&gt;B;</span><br><span class="line">  A--&gt;C;</span><br><span class="line">  B--&gt;D;</span><br><span class="line">  C--&gt;D;</span><br><span class="line">&#123;% endmermaid %&#125;</span><br></pre></td></tr></table></figure>
+<p>⚠️ 本站 <code>mermaid.enable: false</code>，现在写了也不渲染；要用得先在 <code>_config.butterfly.yml</code> 打开（需要懂 mermaid 语法）。</p>
+<h3 id="2-12-score-乐谱"><a href="#2-12-score-乐谱" class="headerlink" title="2.12 score 乐谱"></a>2.12 score 乐谱</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% score %&#125;</span><br><span class="line">X:1</span><br><span class="line">T:小星星</span><br><span class="line">K:C</span><br><span class="line">C C G G A A G2</span><br><span class="line">&#123;% endscore %&#125;</span><br></pre></td></tr></table></figure>
+<p>⚠️ 依赖 <code>abcjs.enable: true</code>，本站关闭。</p>
+<h2 id="三、tag-plugins-plus-插件的标签"><a href="#三、tag-plugins-plus-插件的标签" class="headerlink" title="三、tag-plugins-plus 插件的标签"></a>三、tag-plugins-plus 插件的标签</h2><h3 id="3-1-folding-折叠面板"><a href="#3-1-folding-折叠面板" class="headerlink" title="3.1 folding 折叠面板"></a>3.1 folding 折叠面板</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% folding 标题文字 %&#125;</span><br><span class="line">折叠起来的任意内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% folding open, 默认展开的标题 %&#125;</span><br><span class="line">内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br></pre></td></tr></table></figure>
+<p>第一个参数写 <code>open</code> 表示默认展开，第二个参数才是标题。本站最常用的标签（现有文章里用了 691 次）。</p>
+<h3 id="3-2-checkbox-radio-复选框"><a href="#3-2-checkbox-radio-复选框" class="headerlink" title="3.2 checkbox / radio 复选框"></a>3.2 checkbox / radio 复选框</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% checkbox 普通复选框 %&#125;</span><br><span class="line">&#123;% checkbox checked, 默认勾选 %&#125;</span><br><span class="line">&#123;% checkbox red checked, 红色勾选 %&#125;</span><br><span class="line">&#123;% radio 单选 %&#125;</span><br><span class="line">&#123;% radio checked, 默认选中 %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-3-btns-cell-按钮组"><a href="#3-3-btns-cell-按钮组" class="headerlink" title="3.3 btns / cell 按钮组"></a>3.3 btns / cell 按钮组</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% btns rounded grid5 %&#125;</span><br><span class="line">&#123;% cell 百度, https://www.baidu.com, %&#125;</span><br><span class="line">&#123;% cell Github, https://github.com, fab fa-github %&#125;</span><br><span class="line">&#123;% endbtns %&#125;</span><br></pre></td></tr></table></figure>
+<p><code>btns</code> 的参数是样式类（<code>rounded</code> 圆角、<code>grid5</code> 五列等，可组合）；<code>cell</code> 是 <code>文字, 链接, 图标或图片</code>。</p>
+<h3 id="3-4-tip-提示框"><a href="#3-4-tip-提示框" class="headerlink" title="3.4 tip 提示框"></a>3.4 tip 提示框</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tip info %&#125;</span><br><span class="line">提示内容，支持 markdown</span><br><span class="line">&#123;% endtip %&#125;</span><br></pre></td></tr></table></figure>
+<p>图标类：info / success / warning / error / home / bell / bolt / sync / cogs / key / ban。</p>
+<h3 id="3-5-p-span-段落与行内样式"><a href="#3-5-p-span-段落与行内样式" class="headerlink" title="3.5 p / span 段落与行内样式"></a>3.5 p / span 段落与行内样式</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% p center, 居中的一段话 %&#125;</span><br><span class="line">&#123;% span red, 红色文字 %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-6-行内小样式"><a href="#3-6-行内小样式" class="headerlink" title="3.6 行内小样式"></a>3.6 行内小样式</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% u 下划线 %&#125; &#123;% emp 着重（点） %&#125; &#123;% wavy 波浪 %&#125; &#123;% del 删除线 %&#125; &#123;% kbd Ctrl+Shift %&#125; &#123;% psw 隐藏的密码 %&#125;</span><br></pre></td></tr></table></figure>
+<p><code>psw</code> 是一种点击/悬停才显示的隐藏文字，常用于演示密码。</p>
+<h3 id="3-7-nota-bubble-注音与气泡"><a href="#3-7-nota-bubble-注音与气泡" class="headerlink" title="3.7 nota / bubble 注音与气泡"></a>3.7 nota / bubble 注音与气泡</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% nota 词汇 ,&#x27;注释内容&#x27; %&#125;</span><br><span class="line">&#123;% bubble 正文内容, 气泡备注 %&#125;</span><br><span class="line">&#123;% bubble 正文内容, 气泡备注, #71a4e3 %&#125;</span><br></pre></td></tr></table></figure>
+<p><code>bubble</code> 第三个参数是气泡背景色，可省。</p>
+<h3 id="3-8-referto-referfrom-参考文献"><a href="#3-8-referto-referfrom-参考文献" class="headerlink" title="3.8 referto / referfrom 参考文献"></a>3.8 referto / referfrom 参考文献</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% referto &#x27;1&#x27;, &#x27;某篇论文&#x27; %&#125;</span><br><span class="line">&#123;% referfrom &#x27;1&#x27;, &#x27;某篇论文&#x27;, &#x27;https://example.com&#x27; %&#125;</span><br></pre></td></tr></table></figure>
+<p>正文里用 <code>referto</code> 打上标，文末用 <code>referfrom</code> 列出来源。</p>
+<h3 id="3-9-progress-进度条"><a href="#3-9-progress-进度条" class="headerlink" title="3.9 progress 进度条"></a>3.9 progress 进度条</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% progress 80, success, 完成 80% %&#125;</span><br></pre></td></tr></table></figure>
+<p>参数：宽度百分比、颜色（success / info / warning / danger）、文字。</p>
+<h3 id="3-10-image-inlineimage-图片"><a href="#3-10-image-inlineimage-图片" class="headerlink" title="3.10 image / inlineimage 图片"></a>3.10 image / inlineimage 图片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% image https://example.com/a.png, alt=说明文字, width=400px %&#125;</span><br><span class="line">&#123;% inlineimage https://example.com/a.png, height=22px %&#125;</span><br></pre></td></tr></table></figure>
+<p><code>image</code> 会套一个框并带图注；<code>inlineimage</code> 是行内小图。</p>
+<h3 id="3-11-icon-图标（iconfont）"><a href="#3-11-icon-图标（iconfont）" class="headerlink" title="3.11 icon 图标（iconfont）"></a>3.11 icon 图标（iconfont）</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% icon icon-home, 2 %&#125;</span><br></pre></td></tr></table></figure>
+<p>第一个参数是 iconfont 的 symbol id，第二个是宽高（em）。本站注入的 iconfont 是账号自己的项目，可用 id 要在图标库里查。</p>
+<h3 id="3-12-bdage-徽章"><a href="#3-12-bdage-徽章" class="headerlink" title="3.12 bdage 徽章"></a>3.12 bdage 徽章</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% bdage 右文字, 左文字, logo||颜色, 链接, title||option %&#125;</span><br></pre></td></tr></table></figure>
+<p>实际例子：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% bdage &quot;npm&quot; &quot;0.1.17&quot;, &quot;npm&quot;||&quot;orange&quot;, &quot;https://www.npmjs.com/package/hexo-butterfly-tag-plugins-plus&quot; %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-13-ghcard-GitHub-卡片"><a href="#3-13-ghcard-GitHub-卡片" class="headerlink" title="3.13 ghcard GitHub 卡片"></a>3.13 ghcard GitHub 卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% ghcard 用户名 %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库 %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库, theme=onedark %&#125;</span><br><span class="line">&#123;% ghcard 用户名/仓库/tree/分支/目录 %&#125;</span><br></pre></td></tr></table></figure>
+<p>⚠️ 卡片数据来自 <code>github-readme-stats.vercel.app</code>，<strong>仓库必须真实存在且公开</strong>，否则卡片是 404 图。</p>
+<h3 id="3-14-link-linkgroup-链接卡片"><a href="#3-14-link-linkgroup-链接卡片" class="headerlink" title="3.14 link / linkgroup 链接卡片"></a>3.14 link / linkgroup 链接卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% link 标题, https://example.com %&#125;</span><br><span class="line">&#123;% link 标题, https://example.com, https://example.com/logo.png %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% linkgroup %&#125;</span><br><span class="line">&#123;% link 标题一, https://example.com %&#125;</span><br><span class="line">&#123;% link 标题二, https://example.com %&#125;</span><br><span class="line">&#123;% endlinkgroup %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-15-site-sitegroup-网站卡片"><a href="#3-15-site-sitegroup-网站卡片" class="headerlink" title="3.15 site / sitegroup 网站卡片"></a>3.15 site / sitegroup 网站卡片</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% site 网站名, url=https://example.com, screenshot=https://example.com/s.png, avatar=https://example.com/a.png, description=一句话描述 %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% sitegroup %&#125;</span><br><span class="line">&#123;% site 网站名, url=..., screenshot=..., avatar=..., description=... %&#125;</span><br><span class="line">&#123;% endsitegroup %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-16-audio-video-videos-音视频"><a href="#3-16-audio-video-videos-音视频" class="headerlink" title="3.16 audio / video / videos 音视频"></a>3.16 audio / video / videos 音视频</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% audio https://example.com/a.mp3 %&#125;</span><br><span class="line">&#123;% video https://example.com/a.mp4 %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% videos 描述样式, 2 %&#125;</span><br><span class="line">&#123;% video https://example.com/1.mp4 %&#125;</span><br><span class="line">&#123;% video https://example.com/2.mp4 %&#125;</span><br><span class="line">&#123;% endvideos %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-17-poem-诗歌"><a href="#3-17-poem-诗歌" class="headerlink" title="3.17 poem 诗歌"></a>3.17 poem 诗歌</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% poem 静夜思, 李白 %&#125;</span><br><span class="line">床前明月光</span><br><span class="line">疑是地上霜</span><br><span class="line">&#123;% endpoem %&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="3-18-carousel-旋转相册"><a href="#3-18-carousel-旋转相册" class="headerlink" title="3.18 carousel 旋转相册"></a>3.18 carousel 旋转相册</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% carousel 相册id, 相册名称 %&#125;</span><br><span class="line">![](<span class="link">https://example.com/1.jpg</span>)</span><br><span class="line">![](<span class="link">https://example.com/2.jpg</span>)</span><br><span class="line">&#123;% endcarousel %&#125;</span><br></pre></td></tr></table></figure>
+<p>依赖 <code>CDN.carousel</code>（本站已配置），可鼠标拖动旋转。</p>
+<h3 id="3-19-issues-动态列表"><a href="#3-19-issues-动态列表" class="headerlink" title="3.19 issues 动态列表"></a>3.19 issues 动态列表</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% issues sites | api=https://api.github.com/repos/xxx/issues | group=key:a,b %&#125;</span><br></pre></td></tr></table></figure>
+<p>⚠️ 本站 <code>tag_plugins.issues: false</code>，未开启。</p>
+<h2 id="四、Hexo-原生标签与其它插件"><a href="#四、Hexo-原生标签与其它插件" class="headerlink" title="四、Hexo 原生标签与其它插件"></a>四、Hexo 原生标签与其它插件</h2><h3 id="4-1-raw-原样输出"><a href="#4-1-raw-原样输出" class="headerlink" title="4.1 raw 原样输出"></a>4.1 raw 原样输出</h3><p>写文章要展示 <code>{% %}</code> 本身时（不想被当成标签渲染），用 raw 包起来：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% raw %&#125;&#123;% note info %&#125;这段不会被渲染&#123;% endnote %&#125;&#123;% endraw %&#125;</span><br></pre></td></tr></table></figure>
+<p>实际经验：把标签写进代码块（三个反引号）里就已经不会渲染了，一般用不到 raw；只有当标签不在代码块里、又想原样输出时才用。</p>
+<h3 id="4-2-pdf-嵌入-PDF（hexo-pdf-插件）"><a href="#4-2-pdf-嵌入-PDF（hexo-pdf-插件）" class="headerlink" title="4.2 pdf 嵌入 PDF（hexo-pdf 插件）"></a>4.2 pdf 嵌入 PDF（hexo-pdf 插件）</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% pdf https://example.com/a.pdf %&#125;</span><br><span class="line">&#123;% pdf 文件名.pdf %&#125;</span><br></pre></td></tr></table></figure>
+<p>线上文件直接用链接；本地文件要放在文章同名文件夹里（本站 <code>post_asset_folder: false</code>，本地文件这条路没走通）。</p>
+<h3 id="4-3-站内链接"><a href="#4-3-站内链接" class="headerlink" title="4.3 站内链接"></a>4.3 站内链接</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">[<span class="string">文章标题</span>](<span class="link">https://wutiaowu5t5.github.io/posts/abbrlink/</span>)</span><br><span class="line">&#123;% post<span class="emphasis">_link 文件名 %&#125;</span></span><br><span class="line"><span class="emphasis">&#123;% post_</span>link 文件名, 显示的文字 %&#125;</span><br></pre></td></tr></table></figure>
+<p>站内链接建议直接写完整 URL（<code>/posts/&lt;abbrlink&gt;/</code>），或者用 <code>post_link</code> 自动按文件名生成，避免手写出错。</p>
+<h3 id="4-4-代码块标签"><a href="#4-4-代码块标签" class="headerlink" title="4.4 代码块标签"></a>4.4 代码块标签</h3><figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% codeblock 标题 lang:javascript %&#125;</span><br><span class="line">代码</span><br><span class="line">&#123;% endcodeblock %&#125;</span><br><span class="line"></span><br><span class="line">&#123;% include<span class="emphasis">_code 标题 文件路径 %&#125;</span></span><br></pre></td></tr></table></figure>
+<p>一般直接用反引号代码块就行，这两个是 Hexo 原生的老写法。</p>
+<h3 id="4-5-iframe-blockquote-等"><a href="#4-5-iframe-blockquote-等" class="headerlink" title="4.5 iframe / blockquote 等"></a>4.5 iframe / blockquote 等</h3><p>Hexo 还自带 <code>{% iframe url width height %}</code>、<code>{% blockquote %}</code>、<code>{% img %}</code>、<code>{% url_for %}</code> 等，用得少，需要时再查 Hexo 文档（<a href="https://hexo.io/docs/tag-plugins">https://hexo.io/docs/tag-plugins</a>）。</p>
+<h2 id="五、front-matter-字段速查（本站模板-全部字段含义）"><a href="#五、front-matter-字段速查（本站模板-全部字段含义）" class="headerlink" title="五、front-matter 字段速查（本站模板 + 全部字段含义）"></a>五、front-matter 字段速查（本站模板 + 全部字段含义）</h2><p>每篇文章开头的 <code>--- ... ---</code> 这一段叫 front-matter，用 YAML 写。下面这份是本站 54 篇文章统一用的模板（字段一个不少），照着复制即可：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span> <span class="string">文章标题</span></span><br><span class="line"><span class="attr">tags:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Butterfly</span></span><br><span class="line"><span class="attr">categories:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">web</span></span><br><span class="line"><span class="attr">abbrlink:</span></span><br><span class="line"><span class="attr">cover:</span></span><br><span class="line"><span class="attr">date:</span> <span class="number">2026-12-30 16:10:00</span></span><br><span class="line"><span class="attr">updated:</span> <span class="number">2026-12-30 16:10:00</span></span><br><span class="line"><span class="attr">keywords:</span></span><br><span class="line"><span class="attr">description:</span></span><br><span class="line"><span class="attr">top_img:</span></span><br><span class="line"><span class="attr">comments:</span></span><br><span class="line"><span class="attr">toc:</span></span><br><span class="line"><span class="attr">toc_number:</span></span><br><span class="line"><span class="attr">toc_style_simple:</span></span><br><span class="line"><span class="attr">copyright:</span></span><br><span class="line"><span class="attr">copyright_author:</span></span><br><span class="line"><span class="attr">copyright_author_href:</span></span><br><span class="line"><span class="attr">copyright_url:</span></span><br><span class="line"><span class="attr">copyright_info:</span></span><br><span class="line"><span class="attr">mathjax:</span></span><br><span class="line"><span class="attr">katex:</span></span><br><span class="line"><span class="attr">aplayer:</span></span><br><span class="line"><span class="attr">highlight_shrink:</span></span><br><span class="line"><span class="attr">aside:</span></span><br><span class="line"><span class="attr">abcjs:</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
+<h3 id="5-1-各字段什么意思"><a href="#5-1-各字段什么意思" class="headerlink" title="5.1 各字段什么意思"></a>5.1 各字段什么意思</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>值 / 取值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>✅</td>
+<td>字符串</td>
+<td>文章标题。<strong>缺了会报 <code>No title found</code>，链接会变成 <code>/posts/0/</code></strong></td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>✅</td>
+<td>列表（每行 <code>- 值</code>）</td>
+<td>标签，首页/标签页按它归档。现有词表：Butterfly / 面试 / 项目开发 / 工程化；<strong>新标签要和 hello 确认</strong></td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>✅</td>
+<td>列表（每行 <code>- 值</code>）</td>
+<td>分类。现有词表：魔改 / web / 建站</td>
+</tr>
+<tr>
+<td><code>abbrlink</code></td>
+<td>✅</td>
+<td>8 位十六进制字符串</td>
+<td>短链接，文章 URL 就是 <code>/posts/&lt;abbrlink&gt;/</code>。<strong>留空即可，<code>hexo-abbrlink</code> 会按标题自动算并写回</strong>；不要手写 <code>&#39;0&#39;</code> 或重复值，也不要改已发布的 abbrlink（链接会变）</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td></td>
+<td>URL</td>
+<td>首页卡片/文章顶部的封面图，走外链（<code>s2.loli.net</code>）；留空用主题默认封面 <code>cover.default_cover</code></td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>✅</td>
+<td><code>YYYY-MM-DD HH:mm:ss</code></td>
+<td>发布时间。首页排序按它倒序</td>
+</tr>
+<tr>
+<td><code>updated</code></td>
+<td>✅</td>
+<td><code>YYYY-MM-DD HH:mm:ss</code></td>
+<td>更新时间。<code>_config.yml</code> 里 <code>updated_option: mtime</code>，文件改过之后 Hexo 会按文件修改时间覆盖它</td>
+</tr>
+<tr>
+<td><code>keywords</code></td>
+<td></td>
+<td>字符串</td>
+<td>页面 meta 的 keywords（SEO 用），留空即可</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td></td>
+<td>字符串</td>
+<td>页面 meta 的 description（SEO 和分享卡片用），留空即可</td>
+</tr>
+<tr>
+<td><code>top_img</code></td>
+<td></td>
+<td>URL</td>
+<td>文章页顶部大图；不填用主题的 <code>default_top_img</code>（<code>_config.butterfly.yml</code> 里那张大图）</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td></td>
+<td>true / false</td>
+<td>是否显示评论区；留空跟随主题配置（当前 Gitalk 开着）</td>
+</tr>
+<tr>
+<td><code>toc</code></td>
+<td></td>
+<td>true / false</td>
+<td>是否显示目录；留空跟随主题配置（当前文章页开目录）</td>
+</tr>
+<tr>
+<td><code>toc_number</code></td>
+<td></td>
+<td>true / false</td>
+<td>目录是否带编号；留空跟随主题配置（当前带编号）</td>
+</tr>
+<tr>
+<td><code>toc_style_simple</code></td>
+<td></td>
+<td>true / false</td>
+<td>目录是否用简洁样式；留空跟随主题配置（当前否）</td>
+</tr>
+<tr>
+<td><code>copyright</code></td>
+<td></td>
+<td>true / false</td>
+<td>是否显示版权声明块；留空跟随主题配置（当前显示，CC BY-NC-SA 4.0）</td>
+</tr>
+<tr>
+<td><code>copyright_author</code></td>
+<td></td>
+<td>字符串</td>
+<td>版权声明里的作者名；留空用站点作者</td>
+</tr>
+<tr>
+<td><code>copyright_author_href</code></td>
+<td></td>
+<td>URL</td>
+<td>作者名的链接；留空无链接</td>
+</tr>
+<tr>
+<td><code>copyright_url</code></td>
+<td></td>
+<td>URL</td>
+<td>版权声明里「本文链接」的地址；留空用当前文章链接</td>
+</tr>
+<tr>
+<td><code>copyright_info</code></td>
+<td></td>
+<td>字符串</td>
+<td>版权声明的补充说明文字；留空不显示</td>
+</tr>
+<tr>
+<td><code>mathjax</code></td>
+<td></td>
+<td>true / false</td>
+<td>本文是否加载 MathJax 公式渲染（本站 <code>mathjax.enable: false</code>，写 true 也要先开全局开关）</td>
+</tr>
+<tr>
+<td><code>katex</code></td>
+<td></td>
+<td>true / false</td>
+<td>本文是否加载 KaTeX（同上，本站全局关着）</td>
+</tr>
+<tr>
+<td><code>aplayer</code></td>
+<td></td>
+<td>URL 字符串</td>
+<td>本文顶部挂一个 APlayer 音乐播放器（写音乐链接）；留空不挂</td>
+</tr>
+<tr>
+<td><code>highlight_shrink</code></td>
+<td></td>
+<td>true / false</td>
+<td>本文代码块默认是否折叠；<code>true</code> 折叠、<code>false</code> 展开；留空跟随主题（当前 <code>false</code> 展开）</td>
+</tr>
+<tr>
+<td><code>aside</code></td>
+<td></td>
+<td>true / false</td>
+<td>是否显示侧边栏；<code>false</code> 隐藏侧边栏（宽屏阅读）；留空显示</td>
+</tr>
+<tr>
+<td><code>abcjs</code></td>
+<td></td>
+<td>true / false</td>
+<td>是否加载 abcjs 乐谱渲染（本站全局关着）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="5-2-模板里没写、但能用的特殊字段"><a href="#5-2-模板里没写、但能用的特殊字段" class="headerlink" title="5.2 模板里没写、但能用的特殊字段"></a>5.2 模板里没写、但能用的特殊字段</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sticky</code></td>
+<td>数字</td>
+<td><strong>首页置顶权重</strong>，数字越大越靠前。当前有 2 篇带它：<code>项目开发难点汇总</code>(20)、<code>魔改全记录</code>(11)（<code>面经汇总</code> 的置顶 2026-12-30 已取消） —— 会在首页最前面显示，并且卡片上有图钉图标</td>
+</tr>
+<tr>
+<td><code>top</code></td>
+<td>true / 数字</td>
+<td>另一个置顶字段（排序时先按 <code>top</code> 再按 <code>sticky</code>），本站目前没用</td>
+</tr>
+<tr>
+<td><code>hide</code></td>
+<td>true / false</td>
+<td><strong>是否在首页隐藏</strong>。由插件 <code>hexo-generator-index-custom</code> 读取：<code>hide: true</code> 的文章不会出现在首页列表（但归档、标签、分类页还在，直接访问 URL 也能看）。2026-12-30 之前有 41 篇写着 <code>true</code> 被首页过滤，已经全部改成 <code>false</code> —— 现在 54 篇都在首页。<strong>字段保留着，以后想隐藏某篇改回 <code>true</code> 就行，不要删掉这个字段</strong></td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>字符串</td>
+<td>文章密码（<code>hexo-blog-encrypt</code>），带它文章会被加密，需要输入密码才显示正文</td>
+</tr>
+<tr>
+<td><code>abstract</code></td>
+<td>字符串</td>
+<td>加密文章的预览提示（显示在密码框上方）</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>字符串</td>
+<td>加密文章密码框的提示语</td>
+</tr>
+<tr>
+<td><code>series</code></td>
+<td>字符串</td>
+<td>系列名。同一系列的文章写同一个值，配 <code>{% series %}</code> 会自动列出同系列文章（本站 <code>series.enable: true</code>，目前没文章用）</td>
+</tr>
+<tr>
+<td><code>published</code></td>
+<td>true / false</td>
+<td>是否发布。写 <code>false</code> 相当于草稿，不生成页面</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="5-3-说明"><a href="#5-3-说明" class="headerlink" title="5.3 说明"></a>5.3 说明</h3><ul>
+<li>空着的字段写 <code>字段名:</code> 就行（值为空），本站所有文章都保留着全部字段，别删。</li>
+<li>字符串带冒号、<code>#</code> 等特殊字符时要用引号包起来，比如 <code>cover: &#39;https://...&#39;</code>。</li>
+<li>模板里那 24 个字段是主题的「全字段模板」，并非每个都会生效（<code>keywords</code>、<code>description</code>、<code>top_img</code> 这些多半留空）。</li>
+<li>改了 front-matter 要重新 <code>hexo generate</code>（或本地 server 会自动重编译）才生效。</li>
+</ul>
+<h2 id="六、组合写法示例（实际最常用的两种）"><a href="#六、组合写法示例（实际最常用的两种）" class="headerlink" title="六、组合写法示例（实际最常用的两种）"></a>六、组合写法示例（实际最常用的两种）</h2><p>选项卡里套折叠，每格一段配置：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% tabs 例子, 1 %&#125;</span><br><span class="line">&lt;!-- tab 通用配置 --&gt;</span><br><span class="line">&#123;% folding 展开看配置 %&#125;</span><br><span class="line">note:</span><br><span class="line">  style: simple</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&lt;!-- tab 语法 --&gt;</span><br><span class="line">&#123;% folding open, 写法 %&#125;</span><br><span class="line">内容</span><br><span class="line">&#123;% endfolding %&#125;</span><br><span class="line">&lt;!-- endtab --&gt;</span><br><span class="line">&#123;% endtabs %&#125;</span><br></pre></td></tr></table></figure>
+<p>（真实写的时候，<code>&#123;% folding %&#125;</code> 里面可以再放代码块，不冲突。）</p>
+<p>文章结尾放个提示块收尾：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">&#123;% note info flat %&#125;</span><br><span class="line">本文写于 2026 年，主题版本 Butterfly 4.11.0。</span><br><span class="line">&#123;% endnote %&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="七、几个坑"><a href="#七、几个坑" class="headerlink" title="七、几个坑"></a>七、几个坑</h2><ol>
+<li>标题只用 <code>##</code> 起步，不要 <code>#</code>；标题里不加 emoji（站内旧稿有，新文章别学）。</li>
+<li>标签语法 <code>{% %}</code> 只在代码块或 <code>{% raw %}{% endraw %}</code> 里才会原样显示，直接写在正文里会被当成标签执行。</li>
+<li>参数之间：<code>note</code> / <code>btn</code> / <code>label</code> 用空格，<code>hideInline</code> / <code>hideBlock</code> / <code>folding</code> / <code>tabs</code> 用逗号（见各节示例），<code>inlineImg</code> 用空格、<code>inlineimage</code> 用逗号，别混。</li>
+<li><code>{% raw %}{% ghcard %}{% endraw %}</code> 依赖真实仓库，仓库删了卡片就 404（本站 2026-12-30 清理过一批）。</li>
+<li><code>mermaid</code>、<code>score</code>、<code>issues</code> 本站没开开关，写了不生效。</li>
+<li>图片一律外链，不启用本地资源文件夹。</li>
+</ol>
+<hr>
+<p>本文会随主题/插件变化更新；写文章前不确定的写法，直接回来查，或者看官网文档（<a href="https://butterfly.js.org/posts/ceeb73f/">https://butterfly.js.org/posts/ceeb73f/</a>）。</p>
+]]></content>
+      <categories>
+        <category>建站</category>
+      </categories>
+      <tags>
+        <tag>Butterfly</tag>
       </tags>
   </entry>
   <entry>
@@ -6467,8 +6467,8 @@
 </tr>
 <tr>
 <td><code>positionWelcome.js</code></td>
-<td>260</td>
-<td>侧边栏个性定位欢迎语</td>
+<td>245</td>
+<td>侧边栏个性定位欢迎语（2026-12-31 换免 key 定位接口）</td>
 <td>inject.bottom</td>
 </tr>
 <tr>
@@ -6558,10 +6558,15 @@
 <p><strong>引用</strong>：<code>inject.bottom</code>（脚本）+ 同一处注入的 <code>&lt;div id=&quot;fps&quot;&gt;&lt;/div&gt;</code> 容器；样式 <code>source/css/tool/fps.css</code>。</p>
 <p><strong>注意</strong>：文件首尾有一段被注释掉的 <code>localStorage.getItem(&quot;fpson&quot;)</code>，是给「博客设置」开关预留的，未启用。容器 <code>#fps</code> 必须存在，否则 <code>innerHTML</code> 报错——它就在 <code>inject.bottom</code> 里紧跟着脚本的那一行。</p>
 <figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment"> * @Description: 显示FPS</span></span><br><span class="line"><span class="comment"> * @Author: 5t5</span></span><br><span class="line"><span class="comment"> * @Time: 2024/1/28 11:42</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line">  <span class="comment">//if( window.localStorage.getItem(&quot;fpson&quot;) === &quot;1&quot; )&#123;</span></span><br><span class="line">    <span class="comment">//如果要使博客设置上面的设置项能生效，就把上面一行取消注释</span></span><br><span class="line">    <span class="keyword">var</span> rAF = <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> (</span><br><span class="line">        <span class="variable language_">window</span>.<span class="property">requestAnimationFrame</span> ||</span><br><span class="line">        <span class="variable language_">window</span>.<span class="property">webkitRequestAnimationFrame</span> ||</span><br><span class="line">        <span class="keyword">function</span> (<span class="params">callback</span>) &#123;</span><br><span class="line">          <span class="variable language_">window</span>.<span class="built_in">setTimeout</span>(callback, <span class="number">1000</span> / <span class="number">60</span>);</span><br><span class="line">        &#125;</span><br><span class="line">      );</span><br><span class="line">    &#125;();</span><br><span class="line">    <span class="keyword">var</span> frame = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">var</span> allFrameCount = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">var</span> lastTime = <span class="title class_">Date</span>.<span class="title function_">now</span>();</span><br><span class="line">    <span class="keyword">var</span> lastFameTime = <span class="title class_">Date</span>.<span class="title function_">now</span>();</span><br><span class="line">    <span class="keyword">var</span> loop = <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">var</span> now = <span class="title class_">Date</span>.<span class="title function_">now</span>();</span><br><span class="line">      <span class="keyword">var</span> fs = (now - lastFameTime);</span><br><span class="line">      <span class="keyword">var</span> fps = <span class="title class_">Math</span>.<span class="title function_">round</span>(<span class="number">1000</span> / fs);</span><br><span class="line">      </span><br><span class="line">      lastFameTime = now;</span><br><span class="line">      <span class="comment">// 不置 0，在动画的开头及结尾记录此值的差值算出 FPS</span></span><br><span class="line">      allFrameCount++;</span><br><span class="line">      frame++;</span><br><span class="line">      </span><br><span class="line">      <span class="keyword">if</span> (now &gt; <span class="number">1000</span> + lastTime) &#123;</span><br><span class="line">        <span class="keyword">var</span> fps = <span class="title class_">Math</span>.<span class="title function_">round</span>((frame * <span class="number">1000</span>) / (now - lastTime));</span><br><span class="line">        <span class="keyword">if</span>(fps&lt;=<span class="number">6</span>)&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:#bd0000&quot;&gt;卡成ppt&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span>(fps&lt;=<span class="number">10</span>)&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:red&quot;&gt;电竞级帧率&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span>(fps&lt;=<span class="number">14</span>)&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:yellow&quot;&gt;难受&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span>(fps&lt;<span class="number">24</span>)&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:orange&quot;&gt;卡&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span>(fps&lt;=<span class="number">40</span>)&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:green&quot;&gt;...&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span>&#123;</span><br><span class="line">          <span class="keyword">var</span> kd=<span class="string">`&lt;span style=&quot;color:#425aef&quot;&gt;正常&lt;/span&gt;`</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&quot;fps&quot;</span>).<span class="property">innerHTML</span>=<span class="string">`FPS:<span class="subst">$&#123;fps&#125;</span> <span class="subst">$&#123;kd&#125;</span>`</span>;</span><br><span class="line">        frame = <span class="number">0</span>;</span><br><span class="line">        lastTime = now;</span><br><span class="line">      &#125;;</span><br><span class="line">      </span><br><span class="line">      <span class="title function_">rAF</span>(loop);</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="title function_">loop</span>();</span><br><span class="line">  <span class="comment">//&#125; else &#123;</span></span><br><span class="line">  <span class="comment">//  $(&quot;#fps&quot;).hide()</span></span><br><span class="line">  <span class="comment">//&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">//如果要使博客设置上面的设置项能生效，就把上面两行取消注释</span></span><br></pre></td></tr></table></figure>
-<h3 id="2-9-positionWelcome-js"><a href="#2-9-positionWelcome-js" class="headerlink" title="2.9 positionWelcome.js"></a>2.9 <code>positionWelcome.js</code></h3><p><strong>作用</strong>：按 IP 定位到城市 → 用距离公式算出「你距 Nanami Kento 还有 XXX 公里」，显示在侧栏 <code>#welcome-info</code> 卡片里；坐标和文案数组都在文件里。</p>
-<p><strong>引用</strong>：<code>inject.bottom</code> + <code>source/_data/widget.yml</code>（侧栏卡片容器 <code>&lt;div id=&quot;welcome-info&quot;&gt;</code>）+ <code>source/css/tool/positionWelcome.css</code>。</p>
-<p><strong>注意</strong>：用到腾讯地图 IP 定位 API（<code>https://apis.map.qq.com/ws/location/v1/ip?key=$&#123;txkey&#125;</code>），<strong>key 明文写在 <code>source/_data/widget.yml</code></strong>；结果缓存在 <code>localStorage</code>（1 天）。依赖主题 <code>&lt;head&gt;</code> 注入的 <code>window.saveToLocal</code>。</p>
-<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment"> * @Description: 个性定位欢迎语</span></span><br><span class="line"><span class="comment"> * @Author: 5t5</span></span><br><span class="line"><span class="comment"> * @Time: 2024/1/5 14:18</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">welcometxmap</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="comment">//请求数据</span></span><br><span class="line">  ipLoacation = <span class="variable language_">window</span>.<span class="property">saveToLocal</span>.<span class="title function_">get</span>(<span class="string">&#x27;ipLocation&#x27;</span>);</span><br><span class="line">  <span class="keyword">if</span> (ipLoacation) &#123;</span><br><span class="line">    <span class="comment">// 使用 ipLocation</span></span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    <span class="comment">// 数据已过期或不存在</span></span><br><span class="line">    <span class="keyword">var</span> script = <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&#x27;script&#x27;</span>);</span><br><span class="line">    <span class="keyword">var</span> url = <span class="string">`https://apis.map.qq.com/ws/location/v1/ip?key=<span class="subst">$&#123;txkey&#125;</span>&amp;output=jsonp`</span>;</span><br><span class="line">    script.<span class="property">src</span> = url;</span><br><span class="line">    <span class="variable language_">window</span>.<span class="property">QQmap</span> = <span class="keyword">function</span> (<span class="params">data</span>) &#123;</span><br><span class="line">      ipLoacation = data;</span><br><span class="line">      <span class="comment">// 将数据保存到 localStorage，过期时间设置为 1 天</span></span><br><span class="line">      <span class="variable language_">window</span>.<span class="property">saveToLocal</span>.<span class="title function_">set</span>(<span class="string">&#x27;ipLocation&#x27;</span>, ipLoacation, <span class="number">1</span>);</span><br><span class="line">      <span class="variable language_">document</span>.<span class="property">body</span>.<span class="title function_">removeChild</span>(script);</span><br><span class="line">      <span class="keyword">delete</span> <span class="variable language_">window</span>.<span class="property">QQmap</span>;</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="variable language_">document</span>.<span class="property">body</span>.<span class="title function_">appendChild</span>(script);</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="title function_">showWelcome</span>();</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">function</span> <span class="title function_">getDistance</span>(<span class="params">e1, n1, e2, n2</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> R = <span class="number">6371</span></span><br><span class="line">  <span class="keyword">const</span> &#123; sin, cos, asin, <span class="variable constant_">PI</span>, hypot &#125; = <span class="title class_">Math</span></span><br><span class="line">  <span class="keyword">let</span> <span class="title function_">getPoint</span> = (<span class="params">e, n</span>) =&gt; &#123;</span><br><span class="line">    e *= <span class="variable constant_">PI</span> / <span class="number">180</span></span><br><span class="line">    n *= <span class="variable constant_">PI</span> / <span class="number">180</span></span><br><span class="line">    <span class="keyword">return</span> &#123; <span class="attr">x</span>: <span class="title function_">cos</span>(n) * <span class="title function_">cos</span>(e), <span class="attr">y</span>: <span class="title function_">cos</span>(n) * <span class="title function_">sin</span>(e), <span class="attr">z</span>: <span class="title function_">sin</span>(n) &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  </span><br><span class="line">  <span class="keyword">let</span> a = <span class="title function_">getPoint</span>(e1, n1)</span><br><span class="line">  <span class="keyword">let</span> b = <span class="title function_">getPoint</span>(e2, n2)</span><br><span class="line">  <span class="keyword">let</span> c = <span class="title function_">hypot</span>(a.<span class="property">x</span> - b.<span class="property">x</span>, a.<span class="property">y</span> - b.<span class="property">y</span>, a.<span class="property">z</span> - b.<span class="property">z</span>)</span><br><span class="line">  <span class="keyword">let</span> r = <span class="title function_">asin</span>(c / <span class="number">2</span>) * <span class="number">2</span> * R</span><br><span class="line">  <span class="keyword">return</span> <span class="title class_">Math</span>.<span class="title function_">round</span>(r);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">showWelcome</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> dist = <span class="title function_">getDistance</span>(longitude, <span class="title class_">Latitude</span>, ipLoacation.<span class="property">result</span>.<span class="property">location</span>.<span class="property">lng</span>, ipLoacation.<span class="property">result</span>.<span class="property">location</span>.<span class="property">lat</span>);</span><br><span class="line">  <span class="keyword">let</span> pos = ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">nation</span>;</span><br><span class="line">  <span class="keyword">let</span> ip;</span><br><span class="line">  <span class="keyword">let</span> posdesc;</span><br><span class="line">  <span class="comment">//根据国家、省份、城市信息自定义欢迎语</span></span><br><span class="line">  <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">nation</span>) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;日本&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;よろしく，一起去看樱花吗&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;美国&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;Let us live in peace!&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;英国&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;想同你一起夜乘伦敦眼&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;俄罗斯&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;干了这瓶伏特加！&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;法国&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;C&#x27;est La Vie&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;德国&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;Die Zeit verging im Fluge.&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;澳大利亚&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;一起去大堡礁吧！&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;加拿大&quot;</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;拾起一片枫叶赠予你&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;中国&quot;</span>:</span><br><span class="line">      pos = ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">province</span> + <span class="string">&quot; &quot;</span> + ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">city</span> + <span class="string">&quot; &quot;</span> + ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">district</span>;</span><br><span class="line">      ip = ipLoacation.<span class="property">result</span>.<span class="property">ip</span>;</span><br><span class="line">      <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">province</span>) &#123;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;北京市&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;北——京——欢迎你~~~&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;天津市&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;讲段相声吧&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;河北省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;山势巍巍成壁垒，天下雄关铁马金戈由此向，无限江山&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;山西省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;展开坐具长三尺，已占山河五百余&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;内蒙古自治区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;天苍苍，野茫茫，风吹草低见牛羊&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;辽宁省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;我想吃烤鸡架！&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;吉林省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;状元阁就是东北烧烤之王&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;黑龙江省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;很喜欢哈尔滨大剧院&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;上海市&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;众所周知，中国只有两个城市&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;江苏省&quot;</span>:</span><br><span class="line">          <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">city</span>) &#123;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;南京市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;这是我挺想去的城市啦&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;苏州市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;上有天堂，下有苏杭&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="attr">default</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;散装是必须要散装的&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">          &#125;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;浙江省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;东风渐绿西湖柳，雁已还人未南归&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;河南省&quot;</span>:</span><br><span class="line">          <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">city</span>) &#123;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;郑州市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;豫州之域，天地之中&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;南阳市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;臣本布衣，躬耕于南阳此南阳非彼南阳！&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;驻马店市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;峰峰有奇石，石石挟仙气嵖岈山的花很美哦！&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;开封市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;刚正不阿包青天&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;洛阳市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;洛阳牡丹甲天下&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="attr">default</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;可否带我品尝河南烩面啦？&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">          &#125;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;安徽省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;蚌埠住了，芜湖起飞&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;福建省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;井邑白云间，岩城远带山&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;江西省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;落霞与孤鹜齐飞，秋水共长天一色&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;山东省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;遥望齐州九点烟，一泓海水杯中泻&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;湖北省&quot;</span>:</span><br><span class="line">          <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">city</span>) &#123;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;黄冈市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;红安将军县！辈出将才！&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="attr">default</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;来碗热干面~&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">          &#125;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;湖南省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;74751，长沙斯塔克&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;广东省&quot;</span>:</span><br><span class="line">          <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">city</span>) &#123;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;广州市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;看小蛮腰，喝早茶了嘛~&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;深圳市&quot;</span>:</span><br><span class="line">              <span class="keyword">switch</span> (ipLoacation.<span class="property">result</span>.<span class="property">ad_info</span>.<span class="property">district</span>) &#123;</span><br><span class="line">                <span class="keyword">case</span> <span class="string">&quot;坪山区&quot;</span>:</span><br><span class="line">                  posdesc = <span class="string">&quot;好巧！博主也在坪山区生活喔~&quot;</span>;</span><br><span class="line">                  <span class="keyword">break</span>;</span><br><span class="line">                <span class="attr">default</span>:</span><br><span class="line">                  posdesc = <span class="string">&quot;今天你996了嘛~&quot;</span>;</span><br><span class="line">                  <span class="keyword">break</span>;</span><br><span class="line">              &#125;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">case</span> <span class="string">&quot;阳江市&quot;</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;阳春合水！博主家乡~ 欢迎来玩~&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">            <span class="attr">default</span>:</span><br><span class="line">              posdesc = <span class="string">&quot;来两斤福建人~&quot;</span>;</span><br><span class="line">              <span class="keyword">break</span>;</span><br><span class="line">          &#125;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;广西壮族自治区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;桂林山水甲天下&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;海南省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;朝观日出逐白浪，夕看云起收霞光&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;四川省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;康康川妹子&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;贵州省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;茅台，学生，再塞200&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;云南省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;玉龙飞舞云缠绕，万仞冰川直耸天&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;西藏自治区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;躺在茫茫草原上，仰望蓝天&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;陕西省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;来份臊子面加馍&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;甘肃省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;羌笛何须怨杨柳，春风不度玉门关&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;青海省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;牛肉干和老酸奶都好好吃&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;宁夏回族自治区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;大漠孤烟直，长河落日圆&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;新疆维吾尔自治区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;驼铃古道丝绸路，胡马犹闻唐汉风&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;台湾省&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;我在这头，大陆在那头&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;香港特别行政区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;永定贼有残留地鬼嚎，迎击光非岁玉&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> <span class="string">&quot;澳门特别行政区&quot;</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;性感荷官，在线发牌&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">        <span class="attr">default</span>:</span><br><span class="line">          posdesc = <span class="string">&quot;带我去你的城市逛逛吧！&quot;</span>;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">    <span class="attr">default</span>:</span><br><span class="line">      posdesc = <span class="string">&quot;带我去你的国家逛逛吧&quot;</span>;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  </span><br><span class="line">  <span class="comment">//根据本地时间切换欢迎语</span></span><br><span class="line">  <span class="keyword">let</span> timeChange;</span><br><span class="line">  <span class="keyword">let</span> date = <span class="keyword">new</span> <span class="title class_">Date</span>();</span><br><span class="line">  <span class="keyword">if</span> (date.<span class="title function_">getHours</span>() &gt;= <span class="number">5</span> &amp;&amp; date.<span class="title function_">getHours</span>() &lt; <span class="number">11</span>) timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🌤️ 早上好，一日之计在于晨&lt;/span&gt;&quot;</span>;</span><br><span class="line">  <span class="keyword">else</span> <span class="keyword">if</span> (date.<span class="title function_">getHours</span>() &gt;= <span class="number">11</span> &amp;&amp; date.<span class="title function_">getHours</span>() &lt; <span class="number">13</span>) timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;☀️ 中午好，记得午休喔~&lt;/span&gt;&quot;</span>;</span><br><span class="line">  <span class="keyword">else</span> <span class="keyword">if</span> (date.<span class="title function_">getHours</span>() &gt;= <span class="number">13</span> &amp;&amp; date.<span class="title function_">getHours</span>() &lt; <span class="number">17</span>) timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🕞 下午好，饮茶先啦！&lt;/span&gt;&quot;</span>;</span><br><span class="line">  <span class="keyword">else</span> <span class="keyword">if</span> (date.<span class="title function_">getHours</span>() &gt;= <span class="number">17</span> &amp;&amp; date.<span class="title function_">getHours</span>() &lt; <span class="number">19</span>) timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🚶‍♂️ 即将下班，记得按时吃饭~&lt;/span&gt;&quot;</span>;</span><br><span class="line">  <span class="keyword">else</span> <span class="keyword">if</span> (date.<span class="title function_">getHours</span>() &gt;= <span class="number">19</span> &amp;&amp; date.<span class="title function_">getHours</span>() &lt; <span class="number">24</span>) timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🌙 晚上好，夜生活嗨起来！&lt;/span&gt;&quot;</span>;</span><br><span class="line">  <span class="keyword">else</span> timeChange = <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;夜深了，早点休息，少熬夜&lt;/span&gt;&quot;</span>;</span><br><span class="line">  </span><br><span class="line">  <span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="comment">//自定义文本和需要放的位置</span></span><br><span class="line">    <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&quot;welcome-info&quot;</span>).<span class="property">innerHTML</span> =</span><br><span class="line">      <span class="string">`&lt;span&gt;热烈欢迎来自~&lt;/span&gt;&lt;br&gt;&lt;span&gt;&lt;span style=&quot;color: var(--icat-card-welcome);font-weight: bold;&quot;&gt;<span class="subst">$&#123;pos&#125;</span>&lt;/span&gt; 的喵友&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;welcome-message&quot;&gt;<span class="subst">$&#123;posdesc&#125;</span>&lt;/span&gt;&lt;br&gt;您当前位置距博主约 &lt;b&gt;&lt;span style=&quot;color: var(--icat-card-welcome);font-weight: bold;&quot;&gt;<span class="subst">$&#123;dist&#125;</span>&lt;/span&gt;&lt;/b&gt; 公里！&lt;br&gt;&lt;span&gt;您的IP地址为：<span class="subst">$&#123;ip&#125;</span>&lt;/span&gt;&lt;br&gt;<span class="subst">$&#123;timeChange&#125;</span>`</span>;</span><br><span class="line">  &#125; <span class="keyword">catch</span> (err) &#123;</span><br><span class="line">    <span class="comment">// console.log(&quot;Pjax无法获取#welcome-info元素🙄🙄🙄&quot;)</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="2-9-positionWelcome-js"><a href="#2-9-positionWelcome-js" class="headerlink" title="2.9 positionWelcome.js"></a>2.9 <code>positionWelcome.js</code></h3><p><strong>作用</strong>：按 IP 定位到城市 → 用距离公式算出「你距 Nanami Kento 还有 XXX 公里」，显示在侧栏 <code>#welcome-info</code> 卡片里；坐标和文案都在文件里。</p>
+<p><strong>引用</strong>：<code>inject.bottom</code> + <code>source/_data/widget.yml</code>（侧栏卡片容器 <code>&lt;div id=&quot;welcome-info&quot;&gt;</code> 与 <code>longitude</code> / <code>Latitude</code> 两个常量）+ <code>source/css/tool/positionWelcome.css</code>。</p>
+<p><strong>注意</strong>：2026-12-31 改版 —— 原来用的是腾讯地图 IP 定位 API（<code>https://apis.map.qq.com/ws/location/v1/ip?key=$&#123;txkey&#125;</code>，key 明文写在 <code>widget.yml</code>），那个 key 现在已经失效（返回 <code>status: 105 该请求未获得腾讯位置服务授权许可</code>），而且原代码在 JSONP 回来之前就同步调 <code>showWelcome()</code>，首访必抛 <code>Cannot read properties of undefined (reading &#39;location&#39;)</code>，卡片一直是空的。现在改成：</p>
+<ul>
+<li>免 key、带 CORS 的三个接口链式兜底：<code>ipwho.is/?lang=zh-CN</code>（中文地名）→ <code>api.ip.sb/geoip</code> → <code>get.geojs.io/v1/ip/geo.json</code>；每个 6 秒超时，全挂就只显示时段问候（<code>热烈欢迎来自不知何方的喵友</code> + 问候语），不再抛错；</li>
+<li>缓存 <code>localStorage.ipLocation</code>（1 天，仍是主题注入的 <code>window.saveToLocal</code>），但只认带 <code>lat/lng</code> 的记录——旧版腾讯接口写进去的 <code>&#123;status:105,...&#125;</code> 会被判无效并重拉；</li>
+<li><code>widget.yml</code> 里的 <code>txkey</code> / <code>ipLoacation</code> 已经删掉，只留坐标常量。</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment"> * @Description: 个性定位欢迎语</span></span><br><span class="line"><span class="comment"> * @Author: 5t5</span></span><br><span class="line"><span class="comment"> * @Time: 2024/1/5 14:18</span></span><br><span class="line"><span class="comment"> *</span></span><br><span class="line"><span class="comment"> * 2026-12-31 改版：原来的腾讯地图 IP 定位接口（apis.map.qq.com）key 已失效（返回 status 105），</span></span><br><span class="line"><span class="comment"> * 而且原来的写法是 JSONP 异步回来之前就同步调 showWelcome()，必抛</span></span><br><span class="line"><span class="comment"> * &quot;Cannot read properties of undefined (reading &#x27;location&#x27;)&quot;，卡片一直是空的。</span></span><br><span class="line"><span class="comment"> * 现在改用免 key、支持 CORS 的 ipwho.is（?lang=zh-CN 返回中文地名），</span></span><br><span class="line"><span class="comment"> * 拉不到就只显示时段问候，不再抛错。</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line">(<span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">  <span class="string">&#x27;use strict&#x27;</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">var</span> <span class="variable constant_">CACHE_KEY</span> = <span class="string">&#x27;ipLocation&#x27;</span>;</span><br><span class="line">  <span class="keyword">var</span> <span class="variable constant_">CACHE_DAYS</span> = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 国家代码 → 中文国名（仅用于兜底接口，那句欢迎语是按中文国名 switch 的）</span></span><br><span class="line">  <span class="keyword">var</span> <span class="variable constant_">COUNTRY_ZH</span> = &#123;</span><br><span class="line">    <span class="attr">CN</span>: <span class="string">&#x27;中国&#x27;</span>, <span class="attr">JP</span>: <span class="string">&#x27;日本&#x27;</span>, <span class="attr">US</span>: <span class="string">&#x27;美国&#x27;</span>, <span class="attr">GB</span>: <span class="string">&#x27;英国&#x27;</span>, <span class="attr">RU</span>: <span class="string">&#x27;俄罗斯&#x27;</span>,</span><br><span class="line">    <span class="attr">FR</span>: <span class="string">&#x27;法国&#x27;</span>, <span class="attr">DE</span>: <span class="string">&#x27;德国&#x27;</span>, <span class="attr">AU</span>: <span class="string">&#x27;澳大利亚&#x27;</span>, <span class="attr">CA</span>: <span class="string">&#x27;加拿大&#x27;</span>,</span><br><span class="line">  &#125;;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 依次尝试的定位接口：都免 key、都带 CORS。</span></span><br><span class="line">  <span class="comment">// 第一个返回中文地名（ipwho.is 免费额度会 429，所以要后面两个兜底）</span></span><br><span class="line">  <span class="keyword">var</span> <span class="variable constant_">PROVIDERS</span> = [</span><br><span class="line">    <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="title function_">fetchJSON</span>(<span class="string">&#x27;https://ipwho.is/?lang=zh-CN&#x27;</span>).<span class="title function_">then</span>(<span class="keyword">function</span> (<span class="params">d</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (d.<span class="property">success</span> === <span class="literal">false</span> || d.<span class="property">latitude</span> == <span class="literal">null</span>) <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;ipwho: &#x27;</span> + (d.<span class="property">message</span> || <span class="string">&#x27;bad data&#x27;</span>));</span><br><span class="line">        <span class="keyword">return</span> <span class="title function_">norm</span>(d.<span class="property">ip</span>, d.<span class="property">country</span>, d.<span class="property">region</span>, d.<span class="property">city</span>, <span class="string">&#x27;&#x27;</span>, d.<span class="property">latitude</span>, d.<span class="property">longitude</span>);</span><br><span class="line">      &#125;);</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="title function_">fetchJSON</span>(<span class="string">&#x27;https://api.ip.sb/geoip&#x27;</span>).<span class="title function_">then</span>(<span class="keyword">function</span> (<span class="params">d</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (d.<span class="property">latitude</span> == <span class="literal">null</span>) <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;ip.sb: bad data&#x27;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="title function_">norm</span>(d.<span class="property">ip</span>, <span class="variable constant_">COUNTRY_ZH</span>[d.<span class="property">country_code</span>] || d.<span class="property">country</span>, d.<span class="property">region</span>, d.<span class="property">city</span>, <span class="string">&#x27;&#x27;</span>, d.<span class="property">latitude</span>, d.<span class="property">longitude</span>);</span><br><span class="line">      &#125;);</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="title function_">fetchJSON</span>(<span class="string">&#x27;https://get.geojs.io/v1/ip/geo.json&#x27;</span>).<span class="title function_">then</span>(<span class="keyword">function</span> (<span class="params">d</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (!d.<span class="property">latitude</span>) <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;geojs: bad data&#x27;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="title function_">norm</span>(d.<span class="property">ip</span>, <span class="variable constant_">COUNTRY_ZH</span>[d.<span class="property">country_code</span>] || d.<span class="property">country</span>, d.<span class="property">region</span>, d.<span class="property">city</span>, <span class="string">&#x27;&#x27;</span>, +d.<span class="property">latitude</span>, +d.<span class="property">longitude</span>);</span><br><span class="line">      &#125;);</span><br><span class="line">    &#125;,</span><br><span class="line">  ];</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">fetchJSON</span>(<span class="params">url</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> ctrl = <span class="keyword">typeof</span> <span class="title class_">AbortController</span> !== <span class="string">&#x27;undefined&#x27;</span> ? <span class="keyword">new</span> <span class="title class_">AbortController</span>() : <span class="literal">null</span>;</span><br><span class="line">    <span class="keyword">var</span> timer = ctrl &amp;&amp; <span class="built_in">setTimeout</span>(<span class="keyword">function</span> (<span class="params"></span>) &#123; ctrl.<span class="title function_">abort</span>(); &#125;, <span class="number">6000</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="title function_">fetch</span>(url, ctrl ? &#123; <span class="attr">signal</span>: ctrl.<span class="property">signal</span> &#125; : <span class="literal">undefined</span>)</span><br><span class="line">      .<span class="title function_">then</span>(<span class="keyword">function</span> (<span class="params">res</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (!res.<span class="property">ok</span>) <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;HTTP &#x27;</span> + res.<span class="property">status</span>);</span><br><span class="line">        <span class="keyword">return</span> res.<span class="title function_">json</span>();</span><br><span class="line">      &#125;)</span><br><span class="line">      .<span class="title function_">finally</span>(<span class="keyword">function</span> (<span class="params"></span>) &#123; <span class="keyword">if</span> (timer) <span class="built_in">clearTimeout</span>(timer); &#125;);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">norm</span>(<span class="params">ip, nation, province, city, district, lat, lng</span>) &#123;</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">      <span class="attr">ip</span>: ip || <span class="string">&#x27;&#x27;</span>,</span><br><span class="line">      <span class="attr">nation</span>: nation || <span class="string">&#x27;&#x27;</span>,</span><br><span class="line">      <span class="attr">province</span>: province || <span class="string">&#x27;&#x27;</span>,</span><br><span class="line">      <span class="attr">city</span>: city || <span class="string">&#x27;&#x27;</span>,</span><br><span class="line">      <span class="attr">district</span>: district || <span class="string">&#x27;&#x27;</span>, <span class="comment">// 这几个接口都不给区县</span></span><br><span class="line">      <span class="attr">lat</span>: lat,</span><br><span class="line">      <span class="attr">lng</span>: lng,</span><br><span class="line">    &#125;;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 链式尝试：某个接口挂了 / 限流就换下一个；全挂了 reject，由调用方降级</span></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">fetchLocation</span>(<span class="params">index</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> i = index || <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">if</span> (i &gt;= <span class="variable constant_">PROVIDERS</span>.<span class="property">length</span>) <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">reject</span>(<span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;all ip providers failed&#x27;</span>));</span><br><span class="line">    <span class="keyword">return</span> <span class="variable constant_">PROVIDERS</span>[i]().<span class="title function_">catch</span>(<span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="title function_">fetchLocation</span>(i + <span class="number">1</span>);</span><br><span class="line">    &#125;);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 只认带经纬度的缓存；旧版腾讯接口写进去的 &#123;status:105,...&#125; 会被判为无效并重拉</span></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">readCache</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">      <span class="keyword">var</span> cached = <span class="variable language_">window</span>.<span class="property">saveToLocal</span>.<span class="title function_">get</span>(<span class="variable constant_">CACHE_KEY</span>);</span><br><span class="line">      <span class="keyword">if</span> (cached &amp;&amp; cached.<span class="property">lat</span> != <span class="literal">null</span> &amp;&amp; cached.<span class="property">lng</span> != <span class="literal">null</span>) <span class="keyword">return</span> cached;</span><br><span class="line">    &#125; <span class="keyword">catch</span> (e) &#123;</span><br><span class="line">      <span class="comment">/* localStorage 不可用就当没有缓存 */</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 接口返回的地名不带「市」后缀（深圳），路由配置里的文案是按「深圳市」写的</span></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">cityName</span>(<span class="params">city</span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (!city) <span class="keyword">return</span> <span class="string">&#x27;&#x27;</span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="regexp">/[市州盟旗]$/</span>.<span class="title function_">test</span>(city) ? city : city + <span class="string">&#x27;市&#x27;</span>;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">getDistance</span>(<span class="params">e1, n1, e2, n2</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> R = <span class="number">6371</span>;</span><br><span class="line">    <span class="keyword">var</span> sin = <span class="title class_">Math</span>.<span class="property">sin</span>, cos = <span class="title class_">Math</span>.<span class="property">cos</span>, asin = <span class="title class_">Math</span>.<span class="property">asin</span>, <span class="variable constant_">PI</span> = <span class="title class_">Math</span>.<span class="property">PI</span>, hypot = <span class="title class_">Math</span>.<span class="property">hypot</span>;</span><br><span class="line">    <span class="keyword">function</span> <span class="title function_">point</span>(<span class="params">lng, lat</span>) &#123;</span><br><span class="line">      lng *= <span class="variable constant_">PI</span> / <span class="number">180</span>;</span><br><span class="line">      lat *= <span class="variable constant_">PI</span> / <span class="number">180</span>;</span><br><span class="line">      <span class="keyword">return</span> &#123; <span class="attr">x</span>: <span class="title function_">cos</span>(lat) * <span class="title function_">cos</span>(lng), <span class="attr">y</span>: <span class="title function_">cos</span>(lat) * <span class="title function_">sin</span>(lng), <span class="attr">z</span>: <span class="title function_">sin</span>(lat) &#125;;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">var</span> a = <span class="title function_">point</span>(e1, n1);</span><br><span class="line">    <span class="keyword">var</span> b = <span class="title function_">point</span>(e2, n2);</span><br><span class="line">    <span class="keyword">var</span> c = <span class="title function_">hypot</span>(a.<span class="property">x</span> - b.<span class="property">x</span>, a.<span class="property">y</span> - b.<span class="property">y</span>, a.<span class="property">z</span> - b.<span class="property">z</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">Math</span>.<span class="title function_">round</span>(<span class="title function_">asin</span>(c / <span class="number">2</span>) * <span class="number">2</span> * R);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">timeGreeting</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> h = <span class="keyword">new</span> <span class="title class_">Date</span>().<span class="title function_">getHours</span>();</span><br><span class="line">    <span class="keyword">if</span> (h &gt;= <span class="number">5</span> &amp;&amp; h &lt; <span class="number">11</span>) <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🌤️ 早上好，一日之计在于晨&lt;/span&gt;&quot;</span>;</span><br><span class="line">    <span class="keyword">if</span> (h &gt;= <span class="number">11</span> &amp;&amp; h &lt; <span class="number">13</span>) <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;☀️ 中午好，记得午休喔~&lt;/span&gt;&quot;</span>;</span><br><span class="line">    <span class="keyword">if</span> (h &gt;= <span class="number">13</span> &amp;&amp; h &lt; <span class="number">17</span>) <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🕞 下午好，饮茶先啦！&lt;/span&gt;&quot;</span>;</span><br><span class="line">    <span class="keyword">if</span> (h &gt;= <span class="number">17</span> &amp;&amp; h &lt; <span class="number">19</span>) <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🚶‍♂️ 即将下班，记得按时吃饭~&lt;/span&gt;&quot;</span>;</span><br><span class="line">    <span class="keyword">if</span> (h &gt;= <span class="number">19</span>) <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;🌙 晚上好，夜生活嗨起来！&lt;/span&gt;&quot;</span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;&lt;span class=&#x27;welcome-time&#x27;&gt;夜深了，早点休息，少熬夜&lt;/span&gt;&quot;</span>;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 省份 / 城市的欢迎语</span></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">welcomeText</span>(<span class="params">info</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> province = info.<span class="property">province</span>;</span><br><span class="line">    <span class="keyword">var</span> city = <span class="title function_">cityName</span>(info.<span class="property">city</span>);</span><br><span class="line">    <span class="keyword">var</span> district = info.<span class="property">district</span>;</span><br><span class="line">    <span class="keyword">var</span> posdesc;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">switch</span> (info.<span class="property">nation</span>) &#123;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;日本&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;よろしく，一起去看樱花吗&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;美国&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;Let us live in peace!&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;英国&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;想同你一起夜乘伦敦眼&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;俄罗斯&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;干了这瓶伏特加！&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;法国&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;C&#x27;est La Vie&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;德国&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;Die Zeit verging im Fluge.&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;澳大利亚&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;一起去大堡礁吧！&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;加拿大&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;拾起一片枫叶赠予你&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;中国&quot;</span>: <span class="keyword">break</span>;</span><br><span class="line">      <span class="attr">default</span>: <span class="keyword">return</span> <span class="string">&quot;带我去你的国家逛逛吧&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">switch</span> (province) &#123;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;北京市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;北——京——欢迎你~~~&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;天津市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;讲段相声吧&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;河北省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;山势巍巍成壁垒，天下雄关铁马金戈由此向，无限江山&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;山西省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;展开坐具长三尺，已占山河五百余&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;内蒙古自治区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;天苍苍，野茫茫，风吹草低见牛羊&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;辽宁省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;我想吃烤鸡架！&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;吉林省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;状元阁就是东北烧烤之王&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;黑龙江省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;很喜欢哈尔滨大剧院&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;上海市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;众所周知，中国只有两个城市&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;江苏省&quot;</span>:</span><br><span class="line">        <span class="keyword">if</span> (city === <span class="string">&quot;南京市&quot;</span>) <span class="keyword">return</span> <span class="string">&quot;这是我挺想去的城市啦&quot;</span>;</span><br><span class="line">        <span class="keyword">if</span> (city === <span class="string">&quot;苏州市&quot;</span>) <span class="keyword">return</span> <span class="string">&quot;上有天堂，下有苏杭&quot;</span>;</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;散装是必须要散装的&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;浙江省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;东风渐绿西湖柳，雁已还人未南归&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;河南省&quot;</span>:</span><br><span class="line">        <span class="keyword">switch</span> (city) &#123;</span><br><span class="line">          <span class="keyword">case</span> <span class="string">&quot;郑州市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;豫州之域，天地之中&quot;</span>;</span><br><span class="line">          <span class="keyword">case</span> <span class="string">&quot;南阳市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;臣本布衣，躬耕于南阳此南阳非彼南阳！&quot;</span>;</span><br><span class="line">          <span class="keyword">case</span> <span class="string">&quot;驻马店市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;峰峰有奇石，石石挟仙气嵖岈山的花很美哦！&quot;</span>;</span><br><span class="line">          <span class="keyword">case</span> <span class="string">&quot;开封市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;刚正不阿包青天&quot;</span>;</span><br><span class="line">          <span class="keyword">case</span> <span class="string">&quot;洛阳市&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;洛阳牡丹甲天下&quot;</span>;</span><br><span class="line">          <span class="attr">default</span>: <span class="keyword">return</span> <span class="string">&quot;可否带我品尝河南烩面啦？&quot;</span>;</span><br><span class="line">        &#125;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;安徽省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;蚌埠住了，芜湖起飞&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;福建省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;井邑白云间，岩城远带山&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;江西省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;落霞与孤鹜齐飞，秋水共长天一色&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;山东省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;遥望齐州九点烟，一泓海水杯中泻&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;湖北省&quot;</span>: <span class="keyword">return</span> city === <span class="string">&quot;黄冈市&quot;</span> ? <span class="string">&quot;红安将军县！辈出将才！&quot;</span> : <span class="string">&quot;来碗热干面~&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;湖南省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;74751，长沙斯塔克&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;广东省&quot;</span>:</span><br><span class="line">        <span class="keyword">if</span> (city === <span class="string">&quot;广州市&quot;</span>) <span class="keyword">return</span> <span class="string">&quot;看小蛮腰，喝早茶了嘛~&quot;</span>;</span><br><span class="line">        <span class="keyword">if</span> (city === <span class="string">&quot;深圳市&quot;</span>) &#123;</span><br><span class="line">          <span class="keyword">return</span> district === <span class="string">&quot;坪山区&quot;</span> ? <span class="string">&quot;好巧！博主也在坪山区生活喔~&quot;</span> : <span class="string">&quot;今天你996了嘛~&quot;</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (city === <span class="string">&quot;阳江市&quot;</span>) <span class="keyword">return</span> <span class="string">&quot;阳春合水！博主家乡~ 欢迎来玩~&quot;</span>;</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;来两斤福建人~&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;广西壮族自治区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;桂林山水甲天下&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;海南省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;朝观日出逐白浪，夕看云起收霞光&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;四川省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;康康川妹子&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;贵州省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;茅台，学生，再塞200&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;云南省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;玉龙飞舞云缠绕，万仞冰川直耸天&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;西藏自治区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;躺在茫茫草原上，仰望蓝天&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;陕西省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;来份臊子面加馍&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;甘肃省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;羌笛何须怨杨柳，春风不度玉门关&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;青海省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;牛肉干和老酸奶都好好吃&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;宁夏回族自治区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;大漠孤烟直，长河落日圆&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;新疆维吾尔自治区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;驼铃古道丝绸路，胡马犹闻唐汉风&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;台湾省&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;我在这头，大陆在那头&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;香港特别行政区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;永定贼有残留地鬼嚎，迎击光非岁玉&quot;</span>;</span><br><span class="line">      <span class="keyword">case</span> <span class="string">&quot;澳门特别行政区&quot;</span>: <span class="keyword">return</span> <span class="string">&quot;性感荷官，在线发牌&quot;</span>;</span><br><span class="line">      <span class="attr">default</span>: posdesc = <span class="string">&quot;带我去你的城市逛逛吧！&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> posdesc;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">render</span>(<span class="params">html</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> el = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&quot;welcome-info&quot;</span>);</span><br><span class="line">    <span class="keyword">if</span> (el) el.<span class="property">innerHTML</span> = html;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">showWelcome</span>(<span class="params">info</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> timeChange = <span class="title function_">timeGreeting</span>();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 定位失败：只给时段问候，不要整块空白</span></span><br><span class="line">    <span class="keyword">if</span> (!info) &#123;</span><br><span class="line">      <span class="title function_">render</span>(<span class="string">&quot;&lt;span&gt;热烈欢迎来自不知何方的喵友&lt;/span&gt;&lt;br&gt;&quot;</span> + timeChange);</span><br><span class="line">      <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> pos = info.<span class="property">nation</span>;</span><br><span class="line">    <span class="keyword">var</span> geo = <span class="string">&#x27;&#x27;</span>;</span><br><span class="line">    <span class="keyword">if</span> (info.<span class="property">nation</span> === <span class="string">&quot;中国&quot;</span>) &#123;</span><br><span class="line">      pos = [info.<span class="property">province</span>, <span class="title function_">cityName</span>(info.<span class="property">city</span>), info.<span class="property">district</span>].<span class="title function_">filter</span>(<span class="title class_">Boolean</span>).<span class="title function_">join</span>(<span class="string">&quot; &quot;</span>);</span><br><span class="line">      geo =</span><br><span class="line">        <span class="string">&quot;您当前位置距博主约 &lt;b&gt;&lt;span style=\&quot;color: var(--icat-card-welcome);font-weight: bold;\&quot;&gt;&quot;</span> +</span><br><span class="line">        <span class="title function_">getDistance</span>(longitude, <span class="title class_">Latitude</span>, info.<span class="property">lng</span>, info.<span class="property">lat</span>) +</span><br><span class="line">        <span class="string">&quot;&lt;/span&gt;&lt;/b&gt; 公里！&lt;br&gt;&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="title function_">render</span>(</span><br><span class="line">      <span class="string">&quot;&lt;span&gt;热烈欢迎来自~&lt;/span&gt;&lt;br&gt;&quot;</span> +</span><br><span class="line">      <span class="string">&quot;&lt;span&gt;&lt;span style=\&quot;color: var(--icat-card-welcome);font-weight: bold;\&quot;&gt;&quot;</span> + pos + <span class="string">&quot;&lt;/span&gt; 的喵友&lt;/span&gt;&lt;br&gt;&quot;</span> +</span><br><span class="line">      <span class="string">&quot;&lt;span class=\&quot;welcome-message\&quot;&gt;&quot;</span> + <span class="title function_">welcomeText</span>(info) + <span class="string">&quot;&lt;/span&gt;&lt;br&gt;&quot;</span> +</span><br><span class="line">      geo +</span><br><span class="line">      (info.<span class="property">ip</span> ? <span class="string">&quot;&lt;span&gt;您的IP地址为：&quot;</span> + info.<span class="property">ip</span> + <span class="string">&quot;&lt;/span&gt;&lt;br&gt;&quot;</span> : <span class="string">&quot;&quot;</span>) +</span><br><span class="line">      timeChange</span><br><span class="line">    );</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="variable language_">window</span>.<span class="property">welcometxmap</span> = <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> cached = <span class="title function_">readCache</span>();</span><br><span class="line">    <span class="keyword">if</span> (cached) &#123;</span><br><span class="line">      <span class="title function_">showWelcome</span>(cached);</span><br><span class="line">      <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="title function_">fetchLocation</span>(<span class="number">0</span>)</span><br><span class="line">      .<span class="title function_">then</span>(<span class="keyword">function</span> (<span class="params">info</span>) &#123;</span><br><span class="line">        <span class="variable language_">window</span>.<span class="property">saveToLocal</span>.<span class="title function_">set</span>(<span class="variable constant_">CACHE_KEY</span>, info, <span class="variable constant_">CACHE_DAYS</span>);</span><br><span class="line">        <span class="title function_">showWelcome</span>(info);</span><br><span class="line">      &#125;)</span><br><span class="line">      .<span class="title function_">catch</span>(<span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">        <span class="title function_">showWelcome</span>(<span class="literal">null</span>);</span><br><span class="line">      &#125;);</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;)();</span><br></pre></td></tr></table></figure>
 <h3 id="2-10-rightMenu-js"><a href="#2-10-rightMenu-js" class="headerlink" title="2.10 rightMenu.js"></a>2.10 <code>rightMenu.js</code></h3><p><strong>作用</strong>：控制 <code>rightmenu.pug</code> 的显示：右击定位、根据选中文字/图片/链接/剪贴板/是否文章页显示对应分组、<code>rmf.copySelect/copyWordsLink/copyLink/saveAs/openWithNewTab/switchDarkMode/switchReadMode/translate/fullScreen/yinyong/paste/open/click/scrollToTop</code> 等动作。</p>
 <p><strong>引用</strong>：<code>inject.bottom</code>；DOM 在主题 <code>rightmenu.pug</code>（1.5）；样式 <code>source/css/tool/rightMenu.css</code>。</p>
 <p><strong>注意</strong>：新窗口打开/繁简转换等依赖主题的 <code>#translateLink</code> / <code>#readmode</code> 按钮 id；<code>rmf.switchDarkMode()</code> 调用的是站点层覆盖版 <code>switchNightMode()</code>。升级到 5.x 后若主题改了这些 id，这里要改。</p>
@@ -6956,7 +6961,7 @@
 <p><strong>⑦ 其它</strong></p>
 <figure class="highlight yml"><table><tr><td class="code"><pre><span class="line"><span class="attr">encrypt:</span></span><br><span class="line">  <span class="attr">enable:</span> <span class="literal">true</span>          <span class="comment"># hexo-blog-encrypt，按文章 front-matter 的 password 触发</span></span><br><span class="line"></span><br><span class="line"><span class="attr">search:</span></span><br><span class="line">  <span class="attr">path:</span> <span class="string">search.xml</span></span><br><span class="line">  <span class="attr">field:</span> <span class="string">post</span></span><br><span class="line">  <span class="attr">format:</span> <span class="string">html</span></span><br><span class="line">  <span class="attr">limit:</span> <span class="number">200000</span>          <span class="comment"># hexo-generator-searchdb 本地搜索</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># algolia 搜索配置已整段注释（换成 searchdb 了）</span></span><br></pre></td></tr></table></figure>
 <p><code>deploy</code> 段还是 SSH 地址（<code>git@github.com:wutiaowu5t5/wutiaowu5t5.github.io.git</code>），本机 SSH key 属于另一个账号，<strong>在本机跑 <code>hexo deploy</code> 会推不动</strong>；日常发布走 GitHub Actions（见 README §9），要手动兜底就把 repo 改成 HTTPS 再推。</p>
-<div class="note warning simple"><p><strong>明文 key 清单</strong>（仓库是私有的，但别贴到公开处）：<code>_config.yml</code> 的 <code>qweather_key</code>、<code>gaud_map_key</code>；<code>_config.butterfly.yml</code> 的 Gitalk <code>client_id</code> / <code>client_secret</code>；<code>source/_data/widget.yml</code> 的腾讯地图 <code>txkey</code>。</p>
+<div class="note warning simple"><p><strong>明文 key 清单</strong>（仓库是私有的，但别贴到公开处）：<code>_config.yml</code> 的 <code>qweather_key</code>、<code>gaud_map_key</code>；<code>_config.butterfly.yml</code> 的 Gitalk <code>client_id</code> / <code>client_secret</code>；<code>source/_data/widget.yml</code>（原先的腾讯地图 <code>txkey</code> 已于 2026-12-31 删掉）。</p>
 </div>
 <h3 id="4-3-config-butterfly-yml（主题配置）"><a href="#4-3-config-butterfly-yml（主题配置）" class="headerlink" title="4.3 _config.butterfly.yml（主题配置）"></a>4.3 <code>_config.butterfly.yml</code>（主题配置）</h3><p><strong>① <code>inject</code>（注入，最重要的一块）</strong></p>
 <figure class="highlight html"><table><tr><td class="code"><pre><span class="line">inject:</span><br><span class="line">  head:</span><br><span class="line">    # 零零散散的css</span><br><span class="line">    - <span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">&quot;stylesheet&quot;</span> <span class="attr">href</span>=<span class="string">&quot;/css/all.css&quot;</span> <span class="attr">media</span>=<span class="string">&quot;defer&quot;</span> <span class="attr">onload</span>=<span class="string">&quot;this.media=&#x27;all&#x27;&quot;</span>&gt;</span></span><br><span class="line">    # 加载动画的css</span><br><span class="line">    - <span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">&quot;stylesheet&quot;</span> <span class="attr">href</span>=<span class="string">&quot;https://use.fontawesome.com/releases/v5.6.1/css/all.css&quot;</span>&gt;</span></span><br><span class="line">    # iconfont css</span><br><span class="line">    - <span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">&quot;stylesheet&quot;</span> <span class="attr">href</span>=<span class="string">&quot;//at.alicdn.com/t/c/font_4427279_s445g4lsqz.css&quot;</span>&gt;</span></span><br><span class="line">    # Echarts js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">src</span>=<span class="string">&quot;https://npm.elemecdn.com/echarts@4.9.0/dist/echarts.min.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # - <span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">&quot;stylesheet&quot;</span> <span class="attr">href</span>=<span class="string">&quot;/xxx.css&quot;</span> <span class="attr">media</span>=<span class="string">&quot;defer&quot;</span> <span class="attr">onload</span>=<span class="string">&quot;this.media=&#x27;all&#x27;&quot;</span>&gt;</span></span><br><span class="line">  bottom:</span><br><span class="line">    # 防抖函数js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/debounceInit.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 控制台输出js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/console.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 引入Jquery</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">type</span>=<span class="string">&quot;text/javascript&quot;</span> <span class="attr">src</span>=<span class="string">&quot;https://npm.elemecdn.com/jquery@latest/dist/jquery.min.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 引入ClipboardJS</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">src</span>=<span class="string">&quot;https://cdn.bootcdn.net/ajax/libs/clipboard.js/2.0.11/clipboard.min.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 引入iconfont</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;//at.alicdn.com/t/c/font_4427279_s445g4lsqz.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 分享按钮js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/share.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 网站特殊日子置灰js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/grayscale.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 随机访问一篇文章js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/randomPost.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 个性定位欢迎语js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/positionWelcome.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 右键菜单js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/rightMenu.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 显示FPSjs</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/showFPS.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    - <span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;fps&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br><span class="line">    # 缓存刷新按钮js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/refresh.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 移动端隐藏按钮js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">data-pjax</span> <span class="attr">defer</span> <span class="attr">src</span>=<span class="string">&quot;/js/hideAsideOnMobile.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 夜间模式切换动画js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">src</span>=<span class="string">&quot;/js/nightModeSwitchAnimation.js&quot;</span> <span class="attr">async</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 右下角阅读进度js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">src</span>=<span class="string">&quot;/js/readPercent.js&quot;</span> <span class="attr">async</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 移动端阅读模式隐藏侧边栏js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">src</span>=<span class="string">&quot;/js/mobileReadingModeHideSidebar.js&quot;</span> <span class="attr">async</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    # 文章统计适配黑暗模式js</span><br><span class="line">    - <span class="tag">&lt;<span class="name">script</span> <span class="attr">async</span> <span class="attr">src</span>=<span class="string">&quot;/js/articleEchartsDarkMode.js&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
@@ -7047,6 +7052,11 @@
 <td><strong>2026-12-30 固定版本</strong>：主题 CSS 找的是 <code>&#39;Font Awesome 6 Free&#39;</code>，<code>version: false</code> 时 jsdelivr 给最新版（已 7.x，家族改名），风车等图标整个不显示</td>
 </tr>
 <tr>
+<td><code>CDN.option.pangu</code></td>
+<td><code>https://cdn.jsdelivr.net/npm/pangu@4.0.7/dist/browser/pangu.min.js</code></td>
+<td><strong>2026-12-31 固定版本</strong>：pangu 11.x 改成了 ESM 导出（末尾 <code>export&#123;...&#125;</code>），用经典 <code>&lt;script&gt;</code> 加载直接 <code>SyntaxError: Unexpected token &#39;export&#39;</code>、全局 <code>pangu</code> 不存在，中文自动加空格整体失效</td>
+</tr>
+<tr>
 <td><code>CDN.option.countup_js</code></td>
 <td><code>/js/countup.js</code></td>
 <td>about 页引用的 CountUp 库（站点层文件）</td>
@@ -7073,7 +7083,7 @@
 <tr>
 <td><code>widget.yml</code></td>
 <td>侧栏欢迎语卡片（§2.9）</td>
-<td><code>top[0]</code>：<code>class_name: card-visitor</code>、<code>html</code> 里放 <code>&lt;div id=&quot;welcome-info&quot;&gt;&lt;/div&gt;</code> 和一段内联脚本（经度、纬度、腾讯地图 <code>txkey</code>、<code>window.onload = () =&gt; &#123;welcometxmap()&#125;</code>）</td>
+<td><code>top[0]</code>：<code>class_name: card-visitor</code>、<code>html</code> 里放 <code>&lt;div id=&quot;welcome-info&quot;&gt;&lt;/div&gt;</code> 和一段内联脚本（博主经度、纬度 + <code>window.onload = () =&gt; &#123;welcometxmap()&#125;</code>）</td>
 </tr>
 <tr>
 <td><code>creativity.yml</code></td>
@@ -7084,8 +7094,8 @@
 </table>
 </div>
 <p><code>widget.yml</code> 的 <code>html</code> 段（key 已脱敏）：</p>
-<figure class="highlight html"><table><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;welcome-info&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">script</span> <span class="attr">data-pjax</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">  <span class="keyword">var</span> longitude=<span class="string">&quot;&lt;你的经度&gt;&quot;</span>;<span class="keyword">var</span> <span class="title class_">Latitude</span>=<span class="string">&quot;&lt;你的纬度&gt;&quot;</span>;</span></span><br><span class="line"><span class="language-javascript">  <span class="keyword">var</span> txkey=<span class="string">&quot;&lt;你的腾讯地图 key&gt;&quot;</span>;</span></span><br><span class="line"><span class="language-javascript">  <span class="keyword">var</span> ipLoacation;</span></span><br><span class="line"><span class="language-javascript">  <span class="variable language_">window</span>.<span class="property">onload</span> = <span class="function">() =&gt;</span> &#123; <span class="title function_">welcometxmap</span>() &#125;;</span></span><br><span class="line"><span class="language-javascript"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
-<div class="note flat"><p><code>widget.yml</code> 原本是给「侧栏自定义卡片」用的（主题自带的 <code>aside</code> 没有哪一项读它），真正消费它的是站点层 <code>positionWelcome.js</code>——<code>welcometxmap()</code> 从 <code>window.txkey</code> 取 key、往 <code>#welcome-info</code> 里写内容。所以 <code>widget.yml</code> 里的内联 <code>&lt;script&gt;</code> 就是它的「启动器」。</p>
+<figure class="highlight html"><table><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;welcome-info&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">script</span> <span class="attr">data-pjax</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">  <span class="keyword">var</span> longitude=<span class="string">&quot;&lt;你的经度&gt;&quot;</span>;<span class="keyword">var</span> <span class="title class_">Latitude</span>=<span class="string">&quot;&lt;你的纬度&gt;&quot;</span>;</span></span><br><span class="line"><span class="language-javascript">  <span class="variable language_">window</span>.<span class="property">onload</span> = <span class="function">() =&gt;</span> &#123; <span class="title function_">welcometxmap</span>() &#125;;</span></span><br><span class="line"><span class="language-javascript"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<div class="note flat"><p><code>widget.yml</code> 原本是给「侧栏自定义卡片」用的（主题自带的 <code>aside</code> 没有哪一项读它），真正消费它的是站点层 <code>positionWelcome.js</code>——<code>welcometxmap()</code> 往 <code>#welcome-info</code> 里写内容（定位接口已换成免 key 的 ipwho.is / ip.sb / geojs 链式兜底，不再需要 <code>txkey</code>）。所以 <code>widget.yml</code> 里的内联 <code>&lt;script&gt;</code> 就是它的「启动器」。</p>
 </div>
 <hr>
 <h2 id="五、文章标签外挂（hexo-butterfly-tag-plugins-plus）"><a href="#五、文章标签外挂（hexo-butterfly-tag-plugins-plus）" class="headerlink" title="五、文章标签外挂（hexo-butterfly-tag-plugins-plus）"></a>五、文章标签外挂（<code>hexo-butterfly-tag-plugins-plus</code>）</h2><p>这是站点所有「奇奇怪怪的排版」的来源：提示块、按钮、时间轴、折叠框、分栏、GitHub 卡片……都来自 <a href="https://akilar.top/posts/615e2dec/">hexo-butterfly-tag-plugins-plus</a>。装好插件 + 配一段 <code>tag_plugins</code> 之后，Markdown 里就能用 <code>&amp;#123;% note %&amp;#125;</code>、<code>&amp;#123;% tabs %&amp;#125;</code>、<code>&amp;#123;% folding %&amp;#125;</code> 这类标签。</p>
@@ -8229,7 +8239,7 @@
 </ul>
 <h3 id="6-7-已知的坑（踩过的）"><a href="#6-7-已知的坑（踩过的）" class="headerlink" title="6.7 已知的坑（踩过的）"></a>6.7 已知的坑（踩过的）</h3><ol>
 <li><strong><code>window.onscroll</code> 冲突</strong>：<code>readPercent.js</code> 用 <code>window.onscroll = percent</code> 直接赋值；GitHub 日历脚本原来也 <code>window.onscroll =</code>，两者互相覆盖导致阅读百分比不跳。2026-12-30 已把日历脚本改为 <code>addEventListener</code>。以后加滚动脚本一律 <code>addEventListener</code>。</li>
-<li><strong>FontAwesome 不能走 latest</strong>：<code>_config.butterfly.yml</code> 的 <code>CDN.option.fontawesome</code> 必须写死 <code>6.4.2</code>（原因见 §4.3）。升级后如果配置文件被替换，记得把它改回来，否则标题小风车等图标全部消失。</li>
+<li><strong>FontAwesome / pangu 都不能走 latest</strong>：<code>CDN.option.pangu</code> 必须写死 <code>4.0.7</code>（11.x 是 ESM，装不上全局）；<code>_config.butterfly.yml</code> 的 <code>CDN.option.fontawesome</code> 必须写死 <code>6.4.2</code>（原因见 §4.3）。升级后如果配置文件被替换，记得把这两行都改回来，否则标题小风车等图标消失、中英文加空格失效。</li>
 <li><strong><code>hexo server</code> 不监听 <code>_config.yml</code></strong>：改主配置后必须重启 dev server；改 <code>source/</code> 下的文件才会热更新。窗口 resize 相关的脚本（如 <code>githubcalendar.js</code>）在本地验证前要先刷新一次。</li>
 <li><strong><code>aside.mobile: false</code> 是双重开关</strong>：既决定移动端是否显示侧栏，又是 <code>fixed_card_widget.pug</code> 的渲染条件（1.8）。改它之前想清楚。</li>
 <li><strong><code>preloader.source: 5</code></strong> 依赖 <code>clickenter.pug</code> + <code>pace.pug</code>；升级后确认新版本的 <code>source</code> 枚举含义是否一致（4.11 是 1=fullpage、2=pace、3=两者、4/5=clickenter 系列）。</li>
